@@ -118,72 +118,74 @@ export default function ApplyLeaveModal({ open, onClose }: Props) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-slate-900/40" onClick={handleClose} />
-      <div className="relative bg-white rounded-3xl p-6 w-full max-w-md shadow-[0_6px_16px_rgba(15,23,42,0.07),0_1px_4px_rgba(15,23,42,0.05)] ring-1 ring-white/[0.08]">
-        <div className="flex items-center justify-between mb-5">
-          <h2 className="text-lg font-bold text-slate-900">
-            {submitted ? "Request submitted" : "Apply for leave"}
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50">
+      <div className="relative bg-white rounded-xl w-full max-w-lg border border-slate-200 shadow-xl overflow-hidden">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200">
+          <h2 className="text-sm font-semibold text-slate-900">
+            {submitted ? "Leave Request Submitted" : "Request Leave"}
           </h2>
-          <button onClick={handleClose} aria-label="Close" className="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center transition-colors duration-150">
-            <X className="w-4 h-4 text-slate-500" />
+          <button
+            onClick={handleClose}
+            aria-label="Close"
+            className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
+          >
+            <X className="w-4 h-4" />
           </button>
         </div>
 
+        <div className="p-5 max-h-[82vh] overflow-y-auto">
         {submitted ? (
           <div className="space-y-4">
-            <p className="text-sm text-slate-600 leading-relaxed">
+            <p className="text-xs text-slate-600 leading-relaxed">
               Your {type.toLowerCase()} leave request for {days} day{days === 1 ? "" : "s"} ({from}{duration === "full" && to !== from ? ` to ${to}` : ""}) has
-              been sent to HR for approval. You&apos;ll get a real-time notification the moment it&apos;s reviewed.
+              been submitted for approval.
             </p>
             {proofFile && (
-              <div className="flex items-center gap-2 text-xs bg-emerald-50 text-emerald-800 p-3 rounded-2xl border border-emerald-200">
-                <Paperclip className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span className="truncate">Document proof attached: <strong>{proofFile.name}</strong></span>
+              <div className="flex items-center gap-2 text-xs bg-slate-50 text-slate-800 p-3 rounded-lg border border-slate-200">
+                <Paperclip className="w-4 h-4 text-slate-500 shrink-0" />
+                <span className="truncate">Attached document: <strong>{proofFile.name}</strong></span>
               </div>
             )}
             <button
               onClick={handleClose}
-              className="btn-press w-full bg-blue-600 text-white text-sm font-semibold py-2.5 rounded-full hover:bg-blue-700 transition-colors duration-150"
+              className="w-full bg-[#1e3a5f] hover:bg-[#274c77] text-white text-xs font-semibold py-2.5 rounded-lg transition-colors cursor-pointer"
             >
               Done
             </button>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="flex items-center justify-between flex-wrap gap-2 text-xs -mt-2">
-              <span className="text-slate-500">
+            <div className="flex items-center justify-between flex-wrap gap-2 text-xs">
+              <span className="text-slate-600">
                 Available {type.toLowerCase()} balance: <strong className="text-slate-900">{balanceForType} day(s)</strong>
               </span>
-              <span className="font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 uppercase tracking-wider text-[10px]">
-                Status: {sriLankanEntitlement.normalizedType}
+              <span className="font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 text-[11px] capitalize">
+                {sriLankanEntitlement.normalizedType}
               </span>
             </div>
 
-            {/* Sri Lankan Statutory Rule Warning for Probation / Interns */}
+            {/* Statutory Rule Notice for Probation / Interns */}
             {type === "Annual" && !sriLankanEntitlement.allowAnnualLeave && (
-              <div className="p-3 bg-amber-50 border border-amber-200 text-amber-900 text-xs rounded-2xl space-y-1">
-                <p className="font-bold flex items-center gap-1.5 text-amber-800">
-                  🇱🇰 Sri Lankan Shop &amp; Office Act Rule
-                </p>
-                <p className="leading-relaxed">
-                  Employees on <strong>{sriLankanEntitlement.normalizedType}</strong> status (1st year of service) are restricted from taking Annual Leave. Requests will be processed as <strong>Unpaid Leave</strong>.
+              <div className="p-3 bg-amber-50 border border-amber-200 text-amber-900 text-xs rounded-lg space-y-1">
+                <p className="font-semibold text-amber-800">Shop &amp; Office Act Policy</p>
+                <p className="leading-relaxed text-[11px]">
+                  Employees on <strong>{sriLankanEntitlement.normalizedType}</strong> status (1st year) are not eligible for Annual Leave. This request will be recorded as <strong>Unpaid Leave</strong>.
                 </p>
               </div>
             )}
 
             <div>
-              <label className="text-xs font-medium text-slate-600 mb-1.5 block">Leave type</label>
-              <div className="flex gap-2">
+              <label className="text-xs font-medium text-slate-700 mb-1.5 block">Leave Type</label>
+              <div className="grid grid-cols-3 gap-2">
                 {(["Annual", "Casual", "Medical"] as const).map((t) => (
                   <button
                     type="button"
                     key={t}
                     onClick={() => setType(t)}
-                    className={`flex-1 text-sm font-medium py-2 rounded-xl border transition-colors duration-150 ${
+                    className={`text-xs font-medium py-2 rounded-lg border transition-colors cursor-pointer ${
                       type === t
-                        ? "bg-blue-600 border-blue-600 text-white shadow-sm"
-                        : "border-slate-200 text-slate-500 hover:bg-slate-50"
+                        ? "bg-[#1e3a5f] border-[#1e3a5f] text-white"
+                        : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
                     }`}
                   >
                     {t}
@@ -192,17 +194,17 @@ export default function ApplyLeaveModal({ open, onClose }: Props) {
               </div>
             </div>
 
-            {/* Duration selector: Full Day vs Half Day */}
+            {/* Duration selector */}
             <div>
-              <label className="text-xs font-medium text-slate-600 mb-1.5 block">Duration</label>
+              <label className="text-xs font-medium text-slate-700 mb-1.5 block">Duration</label>
               <div className="grid grid-cols-3 gap-2">
                 <button
                   type="button"
                   onClick={() => setDuration("full")}
-                  className={`text-xs font-medium py-2 px-2 rounded-xl border transition-colors duration-150 ${
+                  className={`text-xs font-medium py-2 px-2 rounded-lg border transition-colors cursor-pointer ${
                     duration === "full"
-                      ? "bg-indigo-600 border-indigo-600 text-white shadow-sm"
-                      : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                      ? "bg-[#1e3a5f] border-[#1e3a5f] text-white"
+                      : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
                   }`}
                 >
                   Full Day(s)
@@ -213,10 +215,10 @@ export default function ApplyLeaveModal({ open, onClose }: Props) {
                     setDuration("half_morning");
                     if (from) setTo(from);
                   }}
-                  className={`text-xs font-medium py-2 px-2 rounded-xl border transition-colors duration-150 ${
+                  className={`text-xs font-medium py-2 px-2 rounded-lg border transition-colors cursor-pointer ${
                     duration === "half_morning"
-                      ? "bg-purple-600 border-purple-600 text-white shadow-sm"
-                      : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                      ? "bg-[#1e3a5f] border-[#1e3a5f] text-white"
+                      : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
                   }`}
                 >
                   Half (Morning)
@@ -227,10 +229,10 @@ export default function ApplyLeaveModal({ open, onClose }: Props) {
                     setDuration("half_afternoon");
                     if (from) setTo(from);
                   }}
-                  className={`text-xs font-medium py-2 px-2 rounded-xl border transition-colors duration-150 ${
+                  className={`text-xs font-medium py-2 px-2 rounded-lg border transition-colors cursor-pointer ${
                     duration === "half_afternoon"
-                      ? "bg-purple-600 border-purple-600 text-white shadow-sm"
-                      : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                      ? "bg-[#1e3a5f] border-[#1e3a5f] text-white"
+                      : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
                   }`}
                 >
                   Half (Afternoon)
@@ -240,7 +242,7 @@ export default function ApplyLeaveModal({ open, onClose }: Props) {
 
             <div className={`grid ${duration === "full" ? "grid-cols-2" : "grid-cols-1"} gap-3`}>
               <div>
-                <label className="text-xs font-medium text-slate-600 mb-1.5 block">
+                <label className="text-xs font-medium text-slate-700 mb-1 block">
                   {duration === "full" ? "From Date" : "Leave Date"}
                 </label>
                 <input
@@ -250,79 +252,78 @@ export default function ApplyLeaveModal({ open, onClose }: Props) {
                     setFrom(e.target.value);
                     if (duration !== "full") setTo(e.target.value);
                   }}
-                  className="w-full text-sm border border-slate-200 rounded-xl px-3 py-2 outline-none focus:border-blue-400 transition-colors duration-150"
+                  className="w-full text-xs border border-slate-200 rounded-lg px-3 py-2 outline-none focus:border-[#1e3a5f]"
                 />
               </div>
               {duration === "full" && (
                 <div>
-                  <label className="text-xs font-medium text-slate-600 mb-1.5 block">To Date</label>
+                  <label className="text-xs font-medium text-slate-700 mb-1 block">To Date</label>
                   <input
                     type="date"
                     value={to}
                     onChange={(e) => setTo(e.target.value)}
-                    className="w-full text-sm border border-slate-200 rounded-xl px-3 py-2 outline-none focus:border-blue-400 transition-colors duration-150"
+                    className="w-full text-xs border border-slate-200 rounded-lg px-3 py-2 outline-none focus:border-[#1e3a5f]"
                   />
                 </div>
               )}
             </div>
 
             {days > 0 && (
-              <p className="text-xs text-slate-500">
-                That&apos;s <span className="font-semibold text-slate-700">{days} day{days === 1 ? "" : "s"}</span> ({duration === "full" ? "Full day" : duration === "half_morning" ? "Morning 0.5 day" : "Afternoon 0.5 day"}).
+              <p className="text-xs text-slate-600">
+                Total: <span className="font-semibold text-slate-900">{days} day{days === 1 ? "" : "s"}</span> ({duration === "full" ? "Full day" : duration === "half_morning" ? "Morning 0.5 day" : "Afternoon 0.5 day"})
               </p>
             )}
             {days > balanceForType && (
-              <p className="text-xs text-amber-600 -mt-2">
-                {days - balanceForType} day{days - balanceForType > 1 ? "s" : ""} exceed your {balanceForType}-day balance and will be unpaid,
-                deducted from your salary once approved.
+              <p className="text-xs text-amber-700 -mt-2">
+                {days - balanceForType} day{days - balanceForType > 1 ? "s" : ""} exceed your {balanceForType}-day balance and will be processed as unpaid leave.
               </p>
             )}
 
             <div>
-              <label className="text-xs font-medium text-slate-600 mb-1.5 block">Reason</label>
+              <label className="text-xs font-medium text-slate-700 mb-1 block">Reason</label>
               <textarea
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 rows={2}
-                placeholder={type === "Medical" ? "e.g. Doctor prescribed rest due to fever" : "e.g. Personal engagement"}
-                className="w-full text-sm border border-slate-200 rounded-xl px-3 py-2 outline-none focus:border-blue-400 transition-colors duration-150 resize-none"
+                placeholder={type === "Medical" ? "e.g. Medical rest advised by physician" : "e.g. Personal leave"}
+                className="w-full text-xs border border-slate-200 rounded-lg px-3 py-2 outline-none focus:border-[#1e3a5f] resize-none"
               />
             </div>
 
             {/* Document / Medical Certificate Attachment Field */}
             <div>
-              <label className="text-xs font-semibold text-slate-700 mb-1.5 flex items-center justify-between">
+              <label className="text-xs font-medium text-slate-700 mb-1.5 flex items-center justify-between">
                 <span className="flex items-center gap-1.5">
-                  <Paperclip className="w-3.5 h-3.5 text-blue-600" />
-                  {type === "Medical" ? "Doctor / Medical Certificate Proof" : "Proof Picture / Document"}
-                  {type === "Medical" && <span className="text-rose-500 font-bold">*</span>}
+                  <Paperclip className="w-3.5 h-3.5 text-slate-500" />
+                  {type === "Medical" ? "Medical Certificate Proof" : "Supporting Document"}
+                  {type === "Medical" && <span className="text-rose-600">*</span>}
                 </span>
                 {type !== "Medical" && <span className="text-[11px] text-slate-400 font-normal">Optional</span>}
               </label>
 
               {proofFile ? (
-                <div className="p-3 bg-blue-50/80 border border-blue-200 rounded-2xl text-xs space-y-2">
+                <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg text-xs">
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5 min-w-0">
                       {previewUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={previewUrl} alt="Attached proof" className="w-12 h-12 object-cover rounded-xl border border-blue-300 shadow-xs shrink-0" />
+                        <img src={previewUrl} alt="Attached proof" className="w-10 h-10 object-cover rounded-md border border-slate-200 shrink-0" />
                       ) : (
-                        <div className="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
-                          <FileText className="w-5 h-5" />
+                        <div className="w-9 h-9 rounded-md bg-slate-200 text-slate-700 flex items-center justify-center shrink-0">
+                          <FileText className="w-4 h-4" />
                         </div>
                       )}
                       <div className="min-w-0">
-                        <span className="font-bold text-slate-900 truncate block text-xs">{proofFile.name}</span>
+                        <span className="font-medium text-slate-900 truncate block text-xs">{proofFile.name}</span>
                         <span className="text-slate-500 text-[10px] block">
-                          {Math.round(proofFile.size / 1024)} KB · Ready to attach
+                          {Math.round(proofFile.size / 1024)} KB
                         </span>
                       </div>
                     </div>
                     <button
                       type="button"
                       onClick={() => { setProofFile(null); setPreviewUrl(null); }}
-                      className="p-1.5 text-slate-400 hover:text-rose-600 rounded-full hover:bg-white transition-colors"
+                      className="p-1 text-slate-400 hover:text-rose-600 rounded-md hover:bg-slate-200/60 transition-colors cursor-pointer"
                       title="Remove file"
                     >
                       <X className="w-4 h-4" />
@@ -332,15 +333,13 @@ export default function ApplyLeaveModal({ open, onClose }: Props) {
               ) : (
                 <div
                   onClick={() => fileInputRef.current?.click()}
-                  className="flex flex-col items-center justify-center p-4 border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-2xl cursor-pointer bg-slate-50/70 hover:bg-blue-50/40 transition-all group"
+                  className="flex flex-col items-center justify-center p-4 border border-dashed border-slate-300 hover:border-slate-400 rounded-lg cursor-pointer bg-slate-50/70 hover:bg-slate-100/70 transition-colors"
                 >
-                  <div className="w-10 h-10 rounded-full bg-blue-100/70 group-hover:bg-blue-100 flex items-center justify-center mb-1.5 transition-colors">
-                    <Upload className="w-5 h-5 text-blue-600" />
-                  </div>
-                  <p className="text-xs font-bold text-slate-800 group-hover:text-blue-700">
-                    Click to upload {type === "Medical" ? "medical certificate / doctor note" : "proof picture"}
+                  <Upload className="w-4 h-4 text-slate-500 mb-1" />
+                  <p className="text-xs font-medium text-slate-700">
+                    Upload {type === "Medical" ? "medical certificate" : "supporting document"}
                   </p>
-                  <p className="text-[10px] text-slate-500 mt-0.5">Supports PNG, JPG, JPEG, WebP, PDF, DOCX (up to 30MB)</p>
+                  <p className="text-[10px] text-slate-400 mt-0.5">PNG, JPG, PDF, DOCX (up to 30MB)</p>
                   <input
                     ref={fileInputRef}
                     type="file"
@@ -363,18 +362,28 @@ export default function ApplyLeaveModal({ open, onClose }: Props) {
               )}
             </div>
 
-            {error && <p className="text-xs text-red-500 font-medium">{error}</p>}
+            {error && <p className="text-xs text-rose-600 font-medium">{error}</p>}
 
-            <button
-              type="submit"
-              disabled={submitting}
-              className="btn-press w-full flex items-center justify-center gap-2 bg-blue-600 text-white text-sm font-semibold py-2.5 rounded-full hover:bg-blue-700 disabled:opacity-60 transition-colors duration-150 shadow-md"
-            >
-              {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
-              Submit request
-            </button>
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={handleClose}
+                className="px-3.5 py-2 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={submitting}
+                className="flex items-center justify-center gap-1.5 bg-[#1e3a5f] hover:bg-[#274c77] text-white text-xs font-semibold px-4 py-2 rounded-lg disabled:opacity-60 transition-colors cursor-pointer"
+              >
+                {submitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                Submit Request
+              </button>
+            </div>
           </form>
         )}
+        </div>
       </div>
     </div>
   );

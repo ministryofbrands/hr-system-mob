@@ -9,7 +9,6 @@ import Header from "./Header";
 import StrictLocationPermissionGate from "./StrictLocationPermissionGate";
 import EmployeeActivityTracker from "./tracking/EmployeeActivityTracker";
 import WfhMouseActivityTracker from "./tracking/WfhMouseActivityTracker";
-import OfferLetterModal from "./OfferLetterModal";
 import { useStore } from "@/lib/store";
 import { getBrandPalette, parseBrandColor, getPaletteVars } from "@/lib/theme";
 import { acquireDeviceLocation } from "@/lib/browserLocation";
@@ -42,7 +41,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [showGpsGate, setShowGpsGate] = useState(false);
-  const [showOfferModal, setShowOfferModal] = useState(false);
   const { blocked, message } = useMaintenanceGate(authenticated ? profile.role : undefined);
 
   useEffect(() => {
@@ -50,18 +48,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       router.replace(`/login?next=${encodeURIComponent(pathname)}`);
     }
   }, [authLoading, authenticated, router, pathname]);
-
-  // Automatic First Login Offer Letter Modal Trigger
-  useEffect(() => {
-    if (authenticated && profile?.id) {
-      if ((profile.isFirstLogin || !profile.offerLetterAcknowledged) && profile.role !== "super_admin" && profile.role !== "system_admin") {
-        const seen = sessionStorage.getItem(`mobhr_offer_seen_${profile.id}`);
-        if (!seen) {
-          setShowOfferModal(true);
-        }
-      }
-    }
-  }, [authenticated, profile?.id, profile?.isFirstLogin, profile?.offerLetterAcknowledged, profile?.role]);
 
   // Automatic Location Permission Prompt on Login (Mobile & Desktop)
   useEffect(() => {
@@ -247,23 +233,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Dedicated WFH Mouse & Activity Tracking Engine */}
       {authenticated && <WfhMouseActivityTracker />}
-
-
-      {/* Automatic First Login Employment Offer Letter Modal */}
-      {showOfferModal && (
-        <OfferLetterModal
-          isOpen={showOfferModal}
-          isFirstLoginModal={true}
-          onClose={() => {
-            setShowOfferModal(false);
-            if (profile?.id) sessionStorage.setItem(`mobhr_offer_seen_${profile.id}`, "true");
-          }}
-          onAcknowledged={() => {
-            setShowOfferModal(false);
-            if (profile?.id) sessionStorage.setItem(`mobhr_offer_seen_${profile.id}`, "true");
-          }}
-        />
-      )}
     </div>
   );
 }
