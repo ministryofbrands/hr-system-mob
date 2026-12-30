@@ -189,16 +189,19 @@ export async function GET(
     const R = 559;   // Right margin
     const W = R - L; // 523pt printable width
 
+    /* Subtle full-page A4 official border frame */
+    doc.rect(L - 10, 20, W + 20, 800).strokeColor("#cbd5e1").lineWidth(0.75).stroke();
+
     /* ============================================================
        OFFICIAL GOVERNMENT-STYLE HEADER (DOUBLE RULED BORDER)
        ============================================================ */
-    doc.rect(L, 28, W, 2.5).fill("#0f172a");
-    doc.rect(L, 32, W, 0.75).fill("#0f172a");
+    doc.rect(L, 30, W, 2.5).fill("#0f172a");
+    doc.rect(L, 34, W, 0.75).fill("#0f172a");
 
-    let curY = 42;
-    const logoSize = 44;
+    let curY = 46;
+    const logoSize = 46;
     const textX = L + logoSize + 12;
-    const headerTextW = W * 0.50;
+    const headerTextW = W * 0.48;
 
     let logoDrawn = false;
     if (logoBuffer) {
@@ -215,7 +218,7 @@ export async function GET(
         .fontSize(18)
         .font("Helvetica-Bold")
         .fillColor("#0f172a")
-        .text((company?.name || "M")[0].toUpperCase(), L, curY + 13, { width: logoSize, align: "center" });
+        .text((company?.name || "M")[0].toUpperCase(), L, curY + 14, { width: logoSize, align: "center" });
     }
 
     doc
@@ -228,13 +231,13 @@ export async function GET(
       .fontSize(14)
       .font("Helvetica-Bold")
       .fillColor("#0f172a")
-      .text(tenantName, textX, doc.y + 2, { width: headerTextW });
+      .text(tenantName, textX, doc.y + 3, { width: headerTextW });
 
     doc
       .fontSize(8.5)
       .font("Helvetica")
       .fillColor("#334155")
-      .text(tenantLegalName, textX, doc.y + 1, { width: headerTextW });
+      .text(tenantLegalName, textX, doc.y + 2, { width: headerTextW });
 
     doc
       .fontSize(7.5)
@@ -243,8 +246,10 @@ export async function GET(
       .text("EPF Reg No: EPF/94821  |  ETF Reg No: ETF/39410", textX, doc.y + 2, { width: headerTextW });
 
     if (company?.address) {
-      doc.text(company.address, textX, doc.y + 1, { width: headerTextW });
+      doc.text(company.address, textX, doc.y + 2, { width: headerTextW });
     }
+
+    const leftEndY = doc.y;
 
     const rightColX = L + W * 0.58;
     const rightColW = W * 0.42;
@@ -259,35 +264,37 @@ export async function GET(
       .text("PAY SLIP / SALARY ADVICE", rightColX, curY, { align: "right", width: rightColW });
 
     doc
-      .fontSize(9)
+      .fontSize(9.5)
       .font("Helvetica-Bold")
       .fillColor("#1e293b")
-      .text(`Pay Period: ${payslip.month.toUpperCase()} ${payslip.year}`, rightColX, curY + 17, { align: "right", width: rightColW });
+      .text(`Pay Period: ${payslip.month.toUpperCase()} ${payslip.year}`, rightColX, curY + 18, { align: "right", width: rightColW });
 
     doc
       .fontSize(8)
       .font("Helvetica")
       .fillColor("#475569")
-      .text(`Ref: ${invoiceNumber}`, rightColX, curY + 30, { align: "right", width: rightColW })
-      .text(`Issue Date: ${autoIssueDate}  |  Status: ${statusLabel}`, rightColX, curY + 41, { align: "right", width: rightColW });
+      .text(`Ref: ${invoiceNumber}`, rightColX, curY + 32, { align: "right", width: rightColW })
+      .text(`Issue Date: ${autoIssueDate}  |  Status: ${statusLabel}`, rightColX, curY + 44, { align: "right", width: rightColW });
 
-    curY = Math.max(doc.y + 10, curY + logoSize + 12);
+    const rightEndY = doc.y;
+
+    curY = Math.max(leftEndY, rightEndY, curY + logoSize) + 12;
     doc.rect(L, curY, W, 1.2).fill("#0f172a");
-    curY += 10;
+    curY += 12;
 
     /* ============================================================
        EMPLOYEE & STATUTORY PARTICULARS (CRISP 4-COLUMN TABLE)
        ============================================================ */
-    const secHeaderH = 18;
+    const secHeaderH = 20;
     doc.rect(L, curY, W, secHeaderH).fill("#1e293b");
     doc
       .fontSize(8)
       .font("Helvetica-Bold")
       .fillColor("#ffffff")
-      .text("EMPLOYEE & STATUTORY PARTICULARS", L + 8, curY + 5);
+      .text("EMPLOYEE & STATUTORY PARTICULARS", L + 8, curY + 6);
     curY += secHeaderH;
 
-    const gridH = 56;
+    const gridH = 68;
     doc.rect(L, curY, W, gridH).strokeColor("#94a3b8").lineWidth(0.75).stroke();
 
     const colW = W / 4;
@@ -297,10 +304,10 @@ export async function GET(
     doc.moveTo(L, curY + gridH / 2).lineTo(R, curY + gridH / 2).strokeColor("#cbd5e1").lineWidth(0.5).stroke();
 
     const drawCell = (col: number, row: number, label: string, val: string) => {
-      const cx = L + col * colW + 7;
-      const cy = curY + row * (gridH / 2) + 5;
-      doc.fontSize(6.8).font("Helvetica-Bold").fillColor("#64748b").text(label.toUpperCase(), cx, cy, { width: colW - 14, lineBreak: false });
-      doc.fontSize(8.5).font("Helvetica-Bold").fillColor("#0f172a").text(val, cx, cy + 10, { width: colW - 14, lineBreak: false });
+      const cx = L + col * colW + 8;
+      const cy = curY + row * (gridH / 2) + 7;
+      doc.fontSize(6.8).font("Helvetica-Bold").fillColor("#64748b").text(label.toUpperCase(), cx, cy, { width: colW - 16, lineBreak: false });
+      doc.fontSize(8.5).font("Helvetica-Bold").fillColor("#0f172a").text(val, cx, cy + 11, { width: colW - 16, lineBreak: false });
     };
 
     drawCell(0, 0, "Employee Name", employeeName);
@@ -341,21 +348,21 @@ export async function GET(
       ...(discDed > 0 ? [{ label: "Disciplinary Deduction", value: discDed }] : []),
     ];
 
-    const rowH = 20;
-    const maxRows = Math.max(earningsItems.length, Math.max(deductionsItems.length, 1));
+    const rowH = 26;
+    const maxRows = Math.max(earningsItems.length, Math.max(deductionsItems.length, 1), 7);
     const tableBodyH = maxRows * rowH;
-    const footerH = 22;
+    const footerH = 26;
 
     // Draw Left & Right Headers
     doc.rect(leftX, curY, halfW, secHeaderH).fill("#1e293b");
     doc.fontSize(8).font("Helvetica-Bold").fillColor("#ffffff")
-      .text("EARNINGS", leftX + 8, curY + 5)
-      .text("AMOUNT (LKR)", leftX + halfW - 98, curY + 5, { width: 90, align: "right" });
+      .text("EARNINGS", leftX + 8, curY + 6)
+      .text("AMOUNT (LKR)", leftX + halfW - 98, curY + 6, { width: 90, align: "right" });
 
     doc.rect(rightX, curY, halfW, secHeaderH).fill("#1e293b");
     doc.fontSize(8).font("Helvetica-Bold").fillColor("#ffffff")
-      .text("DEDUCTIONS", rightX + 8, curY + 5)
-      .text("AMOUNT (LKR)", rightX + halfW - 98, curY + 5, { width: 90, align: "right" });
+      .text("DEDUCTIONS", rightX + 8, curY + 6)
+      .text("AMOUNT (LKR)", rightX + halfW - 98, curY + 6, { width: 90, align: "right" });
 
     curY += secHeaderH;
 
@@ -367,24 +374,24 @@ export async function GET(
     earningsItems.forEach((item, idx) => {
       const ry = curY + idx * rowH;
       if (idx > 0) doc.moveTo(leftX, ry).lineTo(leftX + halfW, ry).strokeColor("#e2e8f0").lineWidth(0.5).stroke();
-      doc.fontSize(8.5).font("Helvetica").fillColor("#1e293b").text(item.label, leftX + 8, ry + 5.5, { width: halfW - 104, lineBreak: false });
+      doc.fontSize(8.5).font("Helvetica").fillColor("#1e293b").text(item.label, leftX + 8, ry + 8, { width: halfW - 104, lineBreak: false });
       doc.fontSize(8.5).font("Helvetica-Bold").fillColor("#0f172a").text(
         Number(item.value).toLocaleString("en-LK", { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
-        leftX + halfW - 98, ry + 5.5, { width: 90, align: "right" }
+        leftX + halfW - 98, ry + 8, { width: 90, align: "right" }
       );
     });
 
     // Deductions rows
     if (deductionsItems.length === 0) {
-      doc.fontSize(8.5).font("Helvetica-Oblique").fillColor("#64748b").text("No deductions for this period", rightX + 8, curY + 6, { width: halfW - 16 });
+      doc.fontSize(8.5).font("Helvetica-Oblique").fillColor("#64748b").text("No deductions for this period", rightX + 8, curY + 8, { width: halfW - 16 });
     } else {
       deductionsItems.forEach((item, idx) => {
         const ry = curY + idx * rowH;
         if (idx > 0) doc.moveTo(rightX, ry).lineTo(rightX + halfW, ry).strokeColor("#e2e8f0").lineWidth(0.5).stroke();
-        doc.fontSize(8.5).font("Helvetica").fillColor("#1e293b").text(item.label, rightX + 8, ry + 5.5, { width: halfW - 104, lineBreak: false });
+        doc.fontSize(8.5).font("Helvetica").fillColor("#1e293b").text(item.label, rightX + 8, ry + 8, { width: halfW - 104, lineBreak: false });
         doc.fontSize(8.5).font("Helvetica-Bold").fillColor("#9f1239").text(
           Number(item.value).toLocaleString("en-LK", { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
-          rightX + halfW - 98, ry + 5.5, { width: 90, align: "right" }
+          rightX + halfW - 98, ry + 8, { width: 90, align: "right" }
         );
       });
     }
@@ -394,70 +401,111 @@ export async function GET(
     doc.rect(leftX, footY, halfW, footerH).fill("#f1f5f9");
     doc.moveTo(leftX, footY).lineTo(leftX + halfW, footY).strokeColor("#64748b").lineWidth(0.8).stroke();
     doc.fontSize(8.5).font("Helvetica-Bold").fillColor("#0f172a")
-      .text("TOTAL GROSS EARNINGS", leftX + 8, footY + 6.5)
-      .text(money(grossEarnings), leftX + halfW - 110, footY + 6.5, { width: 102, align: "right" });
+      .text("TOTAL GROSS EARNINGS", leftX + 8, footY + 8)
+      .text(money(grossEarnings), leftX + halfW - 110, footY + 8, { width: 102, align: "right" });
 
     doc.rect(rightX, footY, halfW, footerH).fill("#f1f5f9");
     doc.moveTo(rightX, footY).lineTo(rightX + halfW, footY).strokeColor("#64748b").lineWidth(0.8).stroke();
     doc.fontSize(8.5).font("Helvetica-Bold").fillColor("#9f1239")
-      .text("TOTAL DEDUCTIONS", rightX + 8, footY + 6.5)
-      .text(money(totalDeductions), rightX + halfW - 110, footY + 6.5, { width: 102, align: "right" });
+      .text("TOTAL DEDUCTIONS", rightX + 8, footY + 8)
+      .text(money(totalDeductions), rightX + halfW - 110, footY + 8, { width: 102, align: "right" });
 
     curY = footY + footerH + 14;
 
     /* ============================================================
        EMPLOYER STATUTORY CONTRIBUTIONS TABLE
        ============================================================ */
-    doc.rect(L, curY, W, 16).fill("#f1f5f9");
-    doc.rect(L, curY, W, 42).strokeColor("#94a3b8").lineWidth(0.75).stroke();
-    doc.moveTo(L, curY + 16).lineTo(R, curY + 16).strokeColor("#cbd5e1").lineWidth(0.5).stroke();
+    doc.rect(L, curY, W, 18).fill("#f1f5f9");
+    doc.rect(L, curY, W, 46).strokeColor("#94a3b8").lineWidth(0.75).stroke();
+    doc.moveTo(L, curY + 18).lineTo(R, curY + 18).strokeColor("#cbd5e1").lineWidth(0.5).stroke();
 
     doc.fontSize(7.5).font("Helvetica-Bold").fillColor("#334155")
-      .text("EMPLOYER STATUTORY CONTRIBUTIONS (EPF ACT NO. 15 OF 1958 & ETF ACT NO. 46 OF 1980)", L + 8, curY + 4.5);
+      .text("EMPLOYER STATUTORY CONTRIBUTIONS (EPF ACT NO. 15 OF 1958 & ETF ACT NO. 46 OF 1980)", L + 8, curY + 5);
 
     const thirdW = W / 3;
     for (let i = 1; i < 3; i++) {
-      doc.moveTo(L + thirdW * i, curY + 16).lineTo(L + thirdW * i, curY + 42).strokeColor("#cbd5e1").lineWidth(0.5).stroke();
+      doc.moveTo(L + thirdW * i, curY + 18).lineTo(L + thirdW * i, curY + 46).strokeColor("#cbd5e1").lineWidth(0.5).stroke();
     }
     const drawStatCell = (idx: number, label: string, val: string) => {
       const sx = L + idx * thirdW + 8;
-      doc.fontSize(7).font("Helvetica").fillColor("#64748b").text(label, sx, curY + 19, { width: thirdW - 16 });
-      doc.fontSize(8.5).font("Helvetica-Bold").fillColor("#0f172a").text(val, sx, curY + 29, { width: thirdW - 16 });
+      doc.fontSize(7).font("Helvetica").fillColor("#64748b").text(label, sx, curY + 21, { width: thirdW - 16 });
+      doc.fontSize(8.5).font("Helvetica-Bold").fillColor("#0f172a").text(val, sx, curY + 32, { width: thirdW - 16 });
     };
     drawStatCell(0, "Employer EPF (12%)", money(employerEpf));
     drawStatCell(1, "Employer ETF (3%)", money(employerEtf));
     drawStatCell(2, "Total Statutory Remittance (15%)", money(employerEpf + employerEtf));
 
-    curY += 54;
+    curY += 58;
+
+    /* ============================================================
+       ATTENDANCE & LEAVE SUMMARY STRIP
+       ============================================================ */
+    const attBoxH = 42;
+    doc.rect(L, curY, W, 16).fill("#f8fafc");
+    doc.rect(L, curY, W, attBoxH).strokeColor("#94a3b8").lineWidth(0.75).stroke();
+    doc.moveTo(L, curY + 16).lineTo(R, curY + 16).strokeColor("#cbd5e1").lineWidth(0.5).stroke();
+    doc.fontSize(7.2).font("Helvetica-Bold").fillColor("#334155")
+      .text("ATTENDANCE & LEAVE SUMMARY FOR PAY PERIOD", L + 8, curY + 4.5);
+
+    const qtrW = W / 4;
+    for (let i = 1; i < 4; i++) {
+      doc.moveTo(L + qtrW * i, curY + 16).lineTo(L + qtrW * i, curY + attBoxH).strokeColor("#cbd5e1").lineWidth(0.5).stroke();
+    }
+    const drawAttCell = (idx: number, label: string, val: string) => {
+      const ax = L + idx * qtrW + 8;
+      doc.fontSize(6.8).font("Helvetica").fillColor("#64748b").text(label, ax, curY + 19, { width: qtrW - 16 });
+      doc.fontSize(8.5).font("Helvetica-Bold").fillColor("#0f172a").text(val, ax, curY + 29, { width: qtrW - 16 });
+    };
+    const stdWorkDays = 22;
+    const paidDays = Math.max(0, stdWorkDays - totalLeavesTaken);
+    drawAttCell(0, "Standard Working Days", `${stdWorkDays} Days`);
+    drawAttCell(1, "Paid / Worked Days", `${paidDays} Days`);
+    drawAttCell(2, "Unpaid Leave Days", `${totalLeavesTaken} Days`);
+    drawAttCell(3, "Payment Status", statusLabel);
+
+    curY += attBoxH + 14;
 
     /* ============================================================
        NET PAYABLE SALARY SUMMARY BOX (OFFICIAL FORMAL STYLE)
        ============================================================ */
-    const netBoxH = 48;
+    const netBoxH = 54;
     doc.rect(L, curY, W, netBoxH).fill("#f8fafc");
     doc.rect(L, curY, W, netBoxH).strokeColor("#0f172a").lineWidth(1.5).stroke();
 
-    doc.fontSize(9).font("Helvetica-Bold").fillColor("#0f172a")
-      .text("NET PAYABLE SALARY", L + 12, curY + 9);
+    doc.fontSize(9.5).font("Helvetica-Bold").fillColor("#0f172a")
+      .text("NET PAYABLE SALARY", L + 12, curY + 10);
     doc.fontSize(7.5).font("Helvetica").fillColor("#475569")
-      .text("Gross Earnings minus Total Deductions (Direct Bank Remittance)", L + 12, curY + 20);
+      .text("Gross Earnings minus Total Deductions (Direct Bank Remittance)", L + 12, curY + 22);
 
-    doc.fontSize(15).font("Helvetica-Bold").fillColor("#0f172a")
-      .text(money(netPay), R - 190, curY + 10, { width: 178, align: "right" });
+    doc.fontSize(16).font("Helvetica-Bold").fillColor("#0f172a")
+      .text(money(netPay), R - 190, curY + 11, { width: 178, align: "right" });
 
     const wordsText = numberToWordsLKR(netPay);
-    doc.moveTo(L, curY + 31).lineTo(R, curY + 31).strokeColor("#cbd5e1").lineWidth(0.5).stroke();
+    doc.moveTo(L, curY + 34).lineTo(R, curY + 34).strokeColor("#cbd5e1").lineWidth(0.5).stroke();
     doc.fontSize(8).font("Helvetica-Bold").fillColor("#334155")
-      .text(`Amount in Words: ${wordsText}`, L + 12, curY + 36, { width: W - 24 });
+      .text(`Amount in Words: ${wordsText}`, L + 12, curY + 40, { width: W - 24 });
 
-    curY += netBoxH + 22;
+    curY += netBoxH + 14;
 
     /* ============================================================
-       OFFICIAL SIGNATORY & VERIFICATION BLOCK
+       STATUTORY NOTES & DECLARATION
        ============================================================ */
-    const sigH = 52;
+    doc.fontSize(7.2).font("Helvetica-Bold").fillColor("#334155").text("STATUTORY & PAYROLL NOTES:", L, curY);
+    doc.fontSize(7.2).font("Helvetica").fillColor("#475569")
+      .text(
+        "1. Employee EPF (8%) and APIT tax are deducted at source and remitted to the Central Bank of Sri Lanka / Inland Revenue Department.  " +
+        "2. Employer contributions (12% EPF and 3% ETF) are borne solely by the employer and do not reduce Gross Earnings.  " +
+        "3. Please report any discrepancy to Payroll Administration within 7 working days of receipt.",
+        L,
+        curY + 10,
+        { width: W, lineGap: 2 }
+      );
+
+    /* ============================================================
+       OFFICIAL SIGNATORY & VERIFICATION BLOCK (ANCHORED TO BOTTOM)
+       ============================================================ */
     const sigW = (W - 24) / 3;
-    const sigLineY = curY + 34;
+    const sigLineY = Math.max(curY + 56, 732);
 
     ["Prepared By (Payroll)", "Checked By (Accountant)", "Authorized Signatory & Seal"].forEach((lbl, idx) => {
       const sx = L + idx * (sigW + 12);
@@ -465,22 +513,22 @@ export async function GET(
       doc.fontSize(7.5).font("Helvetica-Bold").fillColor("#334155").text(lbl, sx, sigLineY + 5, { width: sigW, align: "center" });
     });
 
-    curY += sigH + 14;
-
-    doc.moveTo(L, curY).lineTo(R, curY).strokeColor("#cbd5e1").lineWidth(0.75).stroke();
-    curY += 8;
-
+    const footerLineY = sigLineY + 24;
+    doc.moveTo(L, footerLineY).lineTo(R, footerLineY).strokeColor("#cbd5e1").lineWidth(0.75).stroke();
     doc
-      .fontSize(7.5)
+      .fontSize(7.2)
       .font("Helvetica")
       .fillColor("#475569")
       .text(
         `This is an official computer-generated pay slip issued by ${tenantLegalName}. ` +
           `Statutory deductions and contributions comply with Sri Lanka EPF Act No. 15 of 1958 and ETF Act No. 46 of 1980.`,
         L,
-        curY,
+        footerLineY + 7,
         { width: W, align: "center", lineGap: 1.5 }
       );
+
+    doc.rect(L, 806, W, 0.75).fill("#0f172a");
+    doc.rect(L, 808.5, W, 2).fill("#0f172a");
 
     doc.end();
   });
