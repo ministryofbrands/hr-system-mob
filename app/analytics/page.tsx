@@ -54,10 +54,12 @@ const DEFAULT_ANALYTICS: Required<Analytics> = {
   expiringDocuments: [],
 };
 
+const CORP_CHART_COLORS = ["#1e3a5f", "#2563eb", "#059669", "#475569", "#d97706", "#64748b"];
+
 export default function AnalyticsPage() {
   const { profile } = useStore();
-  const brandHex = profile?.company?.brandColor || "#2563EB";
-  const palette = getBrandChartPalette(brandHex);
+  const brandHex = profile?.company?.brandColor || "#1e3a5f";
+  const palette = CORP_CHART_COLORS;
   const [data, setData] = useState<Analytics>(DEFAULT_ANALYTICS);
   const [mounted, setMounted] = useState(false);
 
@@ -128,32 +130,30 @@ export default function AnalyticsPage() {
 
   return (
     <AppShell>
-      <div className="space-y-6">
-        
-        {/* Header Hero Banner */}
-        <div className="bg-gradient-to-r from-indigo-600 via-indigo-700 to-purple-800 rounded-3xl p-6 sm:p-7 text-white shadow-xl flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center shrink-0 border border-white/30">
-            <BarChart3 className="w-6 h-6 text-white" />
+      <div className="space-y-5 pb-8">
+        {/* Clean Executive Header */}
+        <div className="bg-gradient-to-r from-[#1e3a5f] to-[#274c77] rounded-xl p-5 text-white shadow-xs flex items-center gap-3.5">
+          <div className="w-10 h-10 rounded-lg bg-white/10 border border-white/15 flex items-center justify-center shrink-0 text-blue-100">
+            <BarChart3 className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight">Workforce Intelligence &amp; Analytics</h1>
-            <p className="text-xs sm:text-sm text-indigo-100 mt-0.5">
-              Live executive breakdown of departmental headcount, attendance pulse, leave requests, and payroll distribution.
+            <h1 className="text-lg font-bold tracking-tight">Workforce Analytics</h1>
+            <p className="text-xs text-blue-100/80 mt-0.5">
+              Department headcount, attendance, leave requests, and payroll trends
             </p>
           </div>
         </div>
 
         {/* Top Metric KPI Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <MetricCard
-            label="Total Active Workforce"
+            label="Total Workforce"
             value={String(totalUsers)}
             sub="Across all departments"
-            delta="Live org roster"
+            delta="Active roster"
             progress={100}
-            gradient="bg-gradient-to-br from-indigo-400 to-blue-600"
-            accent="border-t-indigo-500"
-            tint="bg-gradient-to-br from-indigo-100 to-indigo-50"
+            gradient="bg-slate-700"
+            tint="bg-slate-100"
             icon={Users}
           />
           <MetricCard
@@ -162,9 +162,8 @@ export default function AnalyticsPage() {
             sub={`${lateToday} arrived late`}
             delta="Real-time check-in"
             progress={totalUsers ? (presentToday / totalUsers) * 100 : 0}
-            gradient="bg-gradient-to-br from-emerald-400 to-teal-500"
-            accent="border-t-emerald-500"
-            tint="bg-gradient-to-br from-emerald-100 to-emerald-50"
+            gradient="bg-emerald-600"
+            tint="bg-emerald-50"
             icon={Clock}
           />
           <MetricCard
@@ -173,28 +172,26 @@ export default function AnalyticsPage() {
             sub="Awaiting approval"
             delta={pendingLeave > 0 ? "Action required" : "All clear"}
             progress={pendingLeave > 0 ? 60 : 100}
-            gradient="bg-gradient-to-br from-amber-400 to-orange-500"
-            accent="border-t-amber-500"
-            tint="bg-gradient-to-br from-amber-100 to-amber-50"
+            gradient="bg-amber-500"
+            tint="bg-amber-50"
             icon={Calendar}
           />
         </div>
 
-        {/* Charts Grid - Rendered safely after client mount */}
+        {/* Charts Grid */}
         {mounted ? (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            
             {/* Headcount by Department */}
-            <div className="bg-gradient-to-br from-blue-100 to-blue-50 rounded-3xl p-6 pt-[22px] shadow-premium ring-1 ring-slate-200/70 border-t-[3px] border-t-blue-500">
-              <p className="font-bold text-slate-900 mb-1 flex items-center gap-2">
-                <Users className="w-4 h-4 text-blue-600" /> Headcount by Department
+            <div className="bg-white rounded-xl p-5 shadow-xs border border-slate-200">
+              <p className="text-sm font-semibold text-slate-900 mb-0.5 flex items-center gap-2">
+                <Users className="w-4 h-4 text-slate-500" /> Headcount by Department
               </p>
-              <p className="text-xs text-slate-500 mb-4">Distribution of active staff members</p>
-              <ResponsiveContainer width="100%" height={260}>
+              <p className="text-xs text-slate-500 mb-4">Active staff distribution</p>
+              <ResponsiveContainer width="100%" height={250}>
                 <BarChart data={headcountDeptList.map((d) => ({ name: d.department, count: d.count }))}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                  <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                  <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#64748b" }} />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#64748b" }} />
                   <Tooltip content={<ChartTooltip />} cursor={{ fill: "rgba(148,163,184,0.08)" }} />
                   <Bar dataKey="count" radius={[6, 6, 0, 0]}>
                     {headcountDeptList.map((_, i) => (
@@ -206,12 +203,12 @@ export default function AnalyticsPage() {
             </div>
 
             {/* Leave Requests by Type */}
-            <div className="bg-gradient-to-br from-emerald-100 to-emerald-50 rounded-3xl p-6 pt-[22px] shadow-premium ring-1 ring-slate-200/70 border-t-[3px] border-t-emerald-500">
-              <p className="font-bold text-slate-900 mb-1 flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-emerald-600" /> Leave Requests by Category
+            <div className="bg-white rounded-xl p-5 shadow-xs border border-slate-200">
+              <p className="text-sm font-semibold text-slate-900 mb-0.5 flex items-center gap-2">
+                <Calendar className="w-4 h-4 text-slate-500" /> Leave Requests by Category
               </p>
-              <p className="text-xs text-slate-500 mb-4">Annual, Casual, Medical, and Unpaid leave distribution</p>
-              <ResponsiveContainer width="100%" height={260}>
+              <p className="text-xs text-slate-500 mb-4">Annual, Casual, Medical, and Unpaid leave</p>
+              <ResponsiveContainer width="100%" height={250}>
                 <PieChart>
                   <Pie
                     data={leaveTypeList.map((d) => ({ name: d.type, value: d.count }))}
@@ -219,7 +216,7 @@ export default function AnalyticsPage() {
                     nameKey="name"
                     cx="50%"
                     cy="50%"
-                    outerRadius={85}
+                    outerRadius={82}
                     label
                   >
                     {leaveTypeList.map((_, i) => (
@@ -232,16 +229,16 @@ export default function AnalyticsPage() {
             </div>
 
             {/* Leave Requests by Status */}
-            <div className="bg-gradient-to-br from-amber-100 to-amber-50 rounded-3xl p-6 pt-[22px] shadow-premium ring-1 ring-slate-200/70 border-t-[3px] border-t-amber-500">
-              <p className="font-bold text-slate-900 mb-1 flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 text-amber-600" /> Leave Application Decisions
+            <div className="bg-white rounded-xl p-5 shadow-xs border border-slate-200">
+              <p className="text-sm font-semibold text-slate-900 mb-0.5 flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 text-slate-500" /> Leave Application Decisions
               </p>
-              <p className="text-xs text-slate-500 mb-4">Approved, Pending, and Rejected request volumes</p>
-              <ResponsiveContainer width="100%" height={260}>
+              <p className="text-xs text-slate-500 mb-4">Approved, Pending, and Rejected volumes</p>
+              <ResponsiveContainer width="100%" height={250}>
                 <BarChart layout="vertical" data={leaveStatusList.map((d) => ({ name: d.status, count: d.count }))}>
-                  <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#e2e8f0" />
-                  <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11 }} />
-                  <YAxis type="category" dataKey="name" width={80} tick={{ fontSize: 11 }} />
+                  <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#f1f5f9" />
+                  <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11, fill: "#64748b" }} />
+                  <YAxis type="category" dataKey="name" width={80} tick={{ fontSize: 11, fill: "#64748b" }} />
                   <Tooltip content={<ChartTooltip />} cursor={{ fill: "rgba(148,163,184,0.08)" }} />
                   <Bar dataKey="count" radius={[0, 6, 6, 0]}>
                     {leaveStatusList.map((d, i) => (
@@ -253,12 +250,12 @@ export default function AnalyticsPage() {
             </div>
 
             {/* Today's Attendance Mix */}
-            <div className="bg-gradient-to-br from-purple-100 to-purple-50 rounded-3xl p-6 pt-[22px] shadow-premium ring-1 ring-slate-200/70 border-t-[3px] border-t-purple-500">
-              <p className="font-bold text-slate-900 mb-1 flex items-center gap-2">
-                <Clock className="w-4 h-4 text-purple-600" /> Today&apos;s Attendance Mix
+            <div className="bg-white rounded-xl p-5 shadow-xs border border-slate-200">
+              <p className="text-sm font-semibold text-slate-900 mb-0.5 flex items-center gap-2">
+                <Clock className="w-4 h-4 text-slate-500" /> Today&apos;s Attendance Mix
               </p>
               <p className="text-xs text-slate-500 mb-4">Present, Late, and Absent staff status</p>
-              <ResponsiveContainer width="100%" height={260}>
+              <ResponsiveContainer width="100%" height={250}>
                 <PieChart>
                   <Pie
                     data={attendanceList.map((d) => ({ name: d.status, value: d.count }))}
@@ -266,8 +263,8 @@ export default function AnalyticsPage() {
                     nameKey="name"
                     cx="50%"
                     cy="50%"
-                    innerRadius={50}
-                    outerRadius={85}
+                    innerRadius={48}
+                    outerRadius={82}
                     paddingAngle={3}
                     label
                   >
@@ -281,38 +278,38 @@ export default function AnalyticsPage() {
             </div>
 
             {/* Payroll Trend */}
-            <div className="bg-gradient-to-br from-teal-100 to-teal-50 rounded-3xl p-6 pt-[22px] shadow-premium ring-1 ring-slate-200/70 border-t-[3px] border-t-teal-500 lg:col-span-2">
-              <p className="font-bold text-slate-900 mb-1 flex items-center gap-2">
-                <TrendingUp className="w-4 h-4 text-teal-600" /> Payroll Net Expenditure Trend
+            <div className="bg-white rounded-xl p-5 shadow-xs border border-slate-200 lg:col-span-2">
+              <p className="text-sm font-semibold text-slate-900 mb-0.5 flex items-center gap-2">
+                <TrendingUp className="w-4 h-4 text-slate-500" /> Payroll Expenditure Trend
               </p>
-              <p className="text-xs text-slate-500 mb-4">Total company net pay expenditure across recent cycles</p>
-              <ResponsiveContainer width="100%" height={260}>
+              <p className="text-xs text-slate-500 mb-4">Total net pay across recent cycles</p>
+              <ResponsiveContainer width="100%" height={250}>
                 <LineChart
                   data={[...payrollList]
                     .reverse()
                     .map((d) => ({ name: `${d.month} ${d.year}`, total: d.total_net }))}
                 >
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                  <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                  <YAxis tick={{ fontSize: 11 }} />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                  <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#64748b" }} />
+                  <YAxis tick={{ fontSize: 11, fill: "#64748b" }} />
                   <Tooltip content={<ChartTooltip formatter={(v) => `LKR ${Number(v).toLocaleString()}`} />} />
-                  <Line type="monotone" dataKey="total" stroke={palette[0]} strokeWidth={3} dot={{ r: 4, strokeWidth: 2, fill: "#fff", stroke: palette[0] }} activeDot={{ r: 6 }} />
+                  <Line type="monotone" dataKey="total" stroke="#1e3a5f" strokeWidth={2.5} dot={{ r: 4, strokeWidth: 2, fill: "#fff", stroke: "#1e3a5f" }} activeDot={{ r: 6 }} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
 
             {expiringDocs.length > 0 && (
-              <div className="bg-gradient-to-br from-rose-100 to-rose-50 rounded-3xl p-6 pt-[22px] shadow-premium ring-1 ring-slate-200/70 border-t-[3px] border-t-rose-500 lg:col-span-2">
-                <p className="font-bold text-slate-900 mb-1">Documents Expiring Soon</p>
-                <p className="text-xs text-slate-500 mb-4">Certifications, IDs, or contracts due within 30 days</p>
-                <div className="space-y-2">
+              <div className="bg-white rounded-xl p-5 shadow-xs border border-slate-200 lg:col-span-2">
+                <p className="text-sm font-semibold text-slate-900 mb-0.5">Documents Expiring Soon</p>
+                <p className="text-xs text-slate-500 mb-3">Certifications, IDs, or contracts due within 30 days</p>
+                <div className="divide-y divide-slate-100">
                   {expiringDocs.map((doc) => (
-                    <div key={doc.id} className="flex items-center justify-between text-xs border-t border-slate-100 py-2.5 first:border-t-0">
+                    <div key={doc.id} className="flex items-center justify-between text-xs py-2.5">
                       <div>
-                        <p className="font-bold text-slate-900">{doc.name}</p>
+                        <p className="font-semibold text-slate-900">{doc.name}</p>
                         <p className="text-slate-500">{doc.employee_name}</p>
                       </div>
-                      <span className="font-bold text-amber-700 bg-amber-100 px-2.5 py-1 rounded-full">
+                      <span className="font-medium text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-md">
                         Expires {new Date(doc.expires_on).toLocaleDateString()}
                       </span>
                     </div>
@@ -320,10 +317,9 @@ export default function AnalyticsPage() {
                 </div>
               </div>
             )}
-
           </div>
         ) : (
-          <div className="p-8 text-center text-sm text-slate-400 font-medium bg-white rounded-3xl border border-slate-100">
+          <div className="p-8 text-center text-xs text-slate-400 font-medium bg-white rounded-xl border border-slate-200">
             Loading charts...
           </div>
         )}
