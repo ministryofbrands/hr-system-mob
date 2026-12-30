@@ -67,61 +67,50 @@ export default function LeavePage() {
 
   return (
     <AppShell>
-      <div className="bg-white rounded-3xl p-6 pt-[22px] shadow-premium ring-1 ring-slate-200/70 border-t-[3px] border-t-emerald-500 flex items-center justify-between flex-wrap gap-4">
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center shrink-0 shadow-[0_3px_8px_-2px_rgba(15,23,42,0.12)]">
-            <CalendarX2 className="w-5 h-5 text-white" />
+      <div className="bg-gradient-to-r from-[#1e3a5f] to-[#274c77] text-white rounded-xl p-5 shadow-xs flex items-center justify-between flex-wrap gap-4">
+        <div className="flex items-center gap-3.5">
+          <div className="w-10 h-10 rounded-lg bg-white/10 border border-white/15 flex items-center justify-center shrink-0 text-blue-100">
+            <CalendarX2 className="w-5 h-5" />
           </div>
           <div>
-            <p className="text-sm text-slate-500">Available leave balance</p>
-            <p className="text-2xl font-bold text-slate-900">{leaveBalance} days</p>
+            <p className="text-xs text-blue-100/80">Available leave balance</p>
+            <p className="text-xl font-bold text-white">{leaveBalance} days</p>
           </div>
         </div>
         <button
           onClick={() => setModalOpen(true)}
-          className="btn-press flex items-center gap-2 bg-blue-600 text-white text-sm font-semibold px-5 py-2.5 rounded-full hover:bg-blue-700 transition-colors duration-150"
+          className="flex items-center gap-1.5 bg-white hover:bg-blue-50 text-[#1e3a5f] text-xs font-semibold px-4 py-2 rounded-lg transition-colors cursor-pointer"
         >
-          <Plus className="w-4 h-4" />
+          <Plus className="w-3.5 h-3.5" />
           Apply for leave
         </button>
       </div>
 
-      {/* Sri Lankan Statutory Leave Rules Guide Card */}
-      <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-6 text-white shadow-xl space-y-3 border border-indigo-500/20">
+      {/* Compact Statutory Leave Policy Summary */}
+      <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-xs space-y-3">
         <div className="flex items-center justify-between flex-wrap gap-2">
-          <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-              🇱🇰 Sri Lankan Labour Law Compliance
-            </span>
-            <h3 className="font-bold text-sm text-white">Statutory Leave Rules &amp; Policy Guidelines</h3>
-          </div>
-          <span className="text-[11px] font-mono text-indigo-300">Shop &amp; Office Act No. 19 of 1954</span>
+          <h3 className="font-semibold text-xs text-slate-900">Statutory Leave Policy</h3>
+          <span className="text-[11px] text-slate-500">Shop &amp; Office Act No. 19 of 1954</span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs pt-1">
-          <div className="bg-white/10 rounded-2xl p-3.5 border border-white/10 space-y-1">
-            <span className="font-extrabold text-emerald-300 block text-xs">Permanent Employees</span>
-            <p className="text-slate-300 leading-relaxed">
-              <strong>14 Annual</strong> + <strong>7 Casual</strong> + <strong>7 Medical</strong> days/year. Full paid entitlements active.
-            </p>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div className="bg-slate-50 rounded-lg p-3 border border-slate-200">
+            <span className="font-semibold text-slate-900 block">Permanent Staff</span>
+            <p className="text-slate-600 mt-0.5">14 Annual · 7 Casual · 7 Medical days/year</p>
           </div>
-          <div className="bg-white/10 rounded-2xl p-3.5 border border-white/10 space-y-1">
-            <span className="font-extrabold text-amber-300 block text-xs">Probationary Employees (1st Year)</span>
-            <p className="text-slate-300 leading-relaxed">
-              <strong>0 Annual Leave</strong> (Restricted in 1st year). Casual/Medical leave accrues at <strong>0.5 days/month worked</strong>.
-            </p>
+          <div className="bg-slate-50 rounded-lg p-3 border border-slate-200">
+            <span className="font-semibold text-slate-900 block">Probationary (1st Year)</span>
+            <p className="text-slate-600 mt-0.5">0 Annual · Casual/Medical at 0.5 days/month</p>
           </div>
-          <div className="bg-white/10 rounded-2xl p-3.5 border border-white/10 space-y-1">
-            <span className="font-extrabold text-sky-300 block text-xs">Interns &amp; Trainees</span>
-            <p className="text-slate-300 leading-relaxed">
-              <strong>0 Annual Leave</strong>. Casual/Sick leave accrued at <strong>1 day/month worked</strong> (Max 6 days/internship).
-            </p>
+          <div className="bg-slate-50 rounded-lg p-3 border border-slate-200">
+            <span className="font-semibold text-slate-900 block">Interns &amp; Trainees</span>
+            <p className="text-slate-600 mt-0.5">0 Annual · Casual/Sick at 1 day/month (max 6)</p>
           </div>
         </div>
       </div>
 
-      <div className="bg-white rounded-3xl p-6 pt-[22px] shadow-premium ring-1 ring-slate-200/70 border-t-[3px] border-t-blue-500">
-        <p className="font-semibold text-slate-900 mb-4">{isApprover ? "All leave requests" : "Your requests"}</p>
+      <div className="bg-white rounded-xl p-5 shadow-xs border border-slate-200">
+        <p className="text-sm font-semibold text-slate-900 mb-4">{isApprover ? "Leave Requests" : "Your Requests"}</p>
 
         {leaveRequests.length === 0 ? (
           <EmptyState

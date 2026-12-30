@@ -182,30 +182,32 @@ export default function SalesTrackerPage() {
 
   return (
     <AppShell>
-      <div className="space-y-6">
-        {/* Header Banner */}
-        <div className="bg-gradient-to-r from-slate-900 via-purple-950 to-indigo-950 rounded-3xl p-6 text-white shadow-xl ring-1 ring-white/10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/20 text-amber-200 text-xs font-extrabold border border-amber-400/30 uppercase tracking-wider">
-              <Trophy className="w-3.5 h-3.5" /> Sales Performance &amp; Commission Hub
+      <div className="space-y-5 pb-8">
+        {/* Clean Executive Header */}
+        <div className="bg-gradient-to-r from-[#1e3a5f] to-[#274c77] rounded-xl p-5 text-white shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5">
+            <div className="w-10 h-10 rounded-lg bg-white/10 border border-white/15 flex items-center justify-center shrink-0 text-blue-100">
+              <TrendingUp className="w-5 h-5" />
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight">Sales &amp; Revenue Console</h1>
-            <p className="text-xs text-slate-300">Log deals for any employee, track sales target bonuses, and automate monthly payroll routing</p>
+            <div>
+              <h1 className="text-lg font-bold text-white tracking-tight">Sales &amp; Revenue</h1>
+              <p className="text-xs text-blue-100/80 mt-0.5">Track closed deals, sales targets, and payroll commissions</p>
+            </div>
           </div>
 
           {isAuthorized && (
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2">
               <button
                 onClick={() => setShowConfigModal(true)}
-                className="btn-press px-3.5 py-2.5 bg-white/10 hover:bg-white/20 text-white font-bold text-xs rounded-2xl border border-white/20 flex items-center gap-2 transition-all"
+                className="px-3.5 py-2 bg-white/15 hover:bg-white/25 text-white font-medium text-xs rounded-lg border border-white/20 transition-colors cursor-pointer"
               >
-                <span>⚙️</span> Rules Config
+                Commission Rules
               </button>
               <button
                 onClick={() => setShowModal(true)}
-                className="btn-press px-4 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs rounded-2xl shadow-lg flex items-center gap-2 transition-all"
+                className="px-3.5 py-2 bg-white hover:bg-blue-50 text-[#1e3a5f] font-semibold text-xs rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
               >
-                <Plus className="w-4 h-4" /> Log Sales Deal
+                <Plus className="w-3.5 h-3.5" /> Log Deal
               </button>
             </div>
           )}
@@ -214,63 +216,67 @@ export default function SalesTrackerPage() {
         {/* Metrics Row */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <MetricCard
-            label="Total Closed Deals Revenue"
+            label="Total Closed Revenue"
             value={`LKR ${(data?.total_revenue || 0).toLocaleString()}`}
-            sub={`${data?.total_deals || 0} Total Deals Approved`}
-            delta="+12.5%"
+            sub={`${data?.total_deals || 0} approved deals`}
+            delta="Revenue"
             progress={85}
-            gradient="bg-gradient-to-br from-emerald-500 to-teal-600"
+            gradient="bg-emerald-600"
+            tint="bg-emerald-50"
             icon={TrendingUp}
           />
           <MetricCard
-            label="Approved Sales Commissions"
+            label="Sales Commissions"
             value={`LKR ${(data?.total_commissions || 0).toLocaleString()}`}
-            sub="Automated routing to monthly payroll"
-            delta="5%-8%"
+            sub="Routed to monthly payroll"
+            delta={`${ruleConfig.defaultRate}% base`}
             progress={70}
-            gradient="bg-gradient-to-br from-purple-500 to-indigo-600"
+            gradient="bg-blue-600"
+            tint="bg-blue-50"
             icon={DollarSign}
           />
           <MetricCard
-            label="Top Performing Employee"
+            label="Top Performer"
             value={leaderboard[0]?.name || "—"}
-            sub={`LKR ${(leaderboard[0]?.totalRevenue || 0).toLocaleString()} Revenue`}
+            sub={`LKR ${(leaderboard[0]?.totalRevenue || 0).toLocaleString()} revenue`}
             delta="#1 Rank"
             progress={100}
-            gradient="bg-gradient-to-br from-amber-500 to-orange-600"
+            gradient="bg-slate-700"
+            tint="bg-slate-100"
             icon={Award}
           />
         </div>
 
-        {/* Customizable Target & Commission Rules Banner */}
-        <div className="p-5 rounded-3xl bg-gradient-to-r from-amber-500/10 via-purple-500/10 to-indigo-500/10 border border-amber-300/40 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-          <div className="space-y-1">
+        {/* Target & Commission Rules Summary */}
+        <div className="p-4 rounded-xl bg-white border border-slate-200 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div className="space-y-0.5">
             <div className="flex items-center gap-2">
-              <span className="text-xl">🎯</span>
-              <h3 className="text-sm font-black text-slate-900">Customizable Sales Target &amp; Commission Rules</h3>
-              <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 uppercase tracking-wider">
-                Automated Payroll Sync
+              <h3 className="text-xs font-semibold text-slate-900">Commission &amp; Target Bonus Policy</h3>
+              <span className="text-[10px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
+                Payroll Synced
               </span>
             </div>
             <p className="text-xs text-slate-600">
-              When an employee reaches <strong className="text-slate-900">LKR {ruleConfig.targetThreshold.toLocaleString()}</strong> in sales, they automatically unlock a <strong className="text-emerald-700 font-extrabold">LKR {ruleConfig.targetBonus.toLocaleString()} Target Bonus</strong> on top of their <strong className="text-amber-700 font-bold">{ruleConfig.defaultRate}% base deal commission</strong>!
+              Reaching <strong className="text-slate-900">LKR {ruleConfig.targetThreshold.toLocaleString()}</strong> unlocks a{" "}
+              <strong className="text-slate-900">LKR {ruleConfig.targetBonus.toLocaleString()}</strong> bonus in addition to the{" "}
+              <strong className="text-slate-900">{ruleConfig.defaultRate}%</strong> base commission.
             </p>
           </div>
 
           {isAuthorized && (
             <button
               onClick={() => setShowConfigModal(true)}
-              className="btn-press text-xs font-black px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl shadow-xs flex items-center gap-1.5 shrink-0"
+              className="text-xs font-medium px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg border border-slate-200 shrink-0 cursor-pointer"
             >
-              <span>⚙️</span> Edit Rules
+              Edit Rules
             </button>
           )}
         </div>
 
-        {/* Sales Leaderboard & Target Progress Section */}
-        <div className="bg-white rounded-3xl p-6 shadow-sm ring-1 ring-slate-200/80 border border-slate-100 space-y-4">
-          <h3 className="text-base font-black text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
-            <Trophy className="w-5 h-5 text-amber-500" /> Employee Sales &amp; Target Bonus Leaderboard
+        {/* Sales Leaderboard */}
+        <div className="bg-white rounded-xl p-5 shadow-xs border border-slate-200 space-y-4">
+          <h3 className="text-sm font-semibold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+            <Trophy className="w-4 h-4 text-slate-500" /> Sales Leaderboard
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {leaderboard.slice(0, 3).map((rep: any, idx: number) => {
@@ -279,50 +285,37 @@ export default function SalesTrackerPage() {
               const progressPct = Math.min(100, Math.round((rep.totalRevenue / ruleConfig.targetThreshold) * 100));
 
               return (
-                <div key={idx} className="p-4.5 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 text-white space-y-2.5 relative border border-white/10 shadow-md">
-                  <span className="absolute top-3 right-3 text-xs font-black px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30">
-                    #{idx + 1} Rank
+                <div key={idx} className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3 relative">
+                  <span className="absolute top-3.5 right-3.5 text-[11px] font-semibold px-2 py-0.5 rounded bg-white text-slate-700 border border-slate-200">
+                    #{idx + 1}
                   </span>
                   <div>
-                    <p className="font-black text-sm">{rep.name}</p>
-                    <p className="text-[11px] text-slate-300">{rep.dealCount} Deals Closed</p>
+                    <p className="font-semibold text-sm text-slate-900">{rep.name}</p>
+                    <p className="text-xs text-slate-500">{rep.dealCount} Deals Closed</p>
                   </div>
 
                   {/* Target Progress Bar */}
                   <div className="space-y-1">
-                    <div className="flex items-center justify-between text-[10px] text-slate-300 font-medium">
-                      <span>Sales Progress</span>
-                      <span className="font-bold text-amber-300">{progressPct}% of LKR {ruleConfig.targetThreshold.toLocaleString()}</span>
+                    <div className="flex items-center justify-between text-[11px] text-slate-600 font-medium">
+                      <span>Target Progress</span>
+                      <span className="font-semibold text-slate-900">{progressPct}%</span>
                     </div>
-                    <div className="w-full bg-slate-800 rounded-full h-2 overflow-hidden border border-white/10">
+                    <div className="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
                       <div
-                        className={clsx("h-full transition-all duration-500 rounded-full", isTargetMet ? "bg-gradient-to-r from-emerald-400 to-teal-300" : "bg-amber-400")}
+                        className={clsx("h-full transition-all duration-300 rounded-full", isTargetMet ? "bg-emerald-600" : "bg-[#1e3a5f]")}
                         style={{ width: `${progressPct}%` }}
                       />
                     </div>
                   </div>
 
-                  {/* Target Bonus Status Badge */}
-                  <div className="pt-0.5">
-                    {isTargetMet ? (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
-                        <span>🎉</span> Target Bonus Unlocked (+LKR {ruleConfig.targetBonus.toLocaleString()})
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-400">
-                        <span>🎯</span> LKR {(ruleConfig.targetThreshold - rep.totalRevenue).toLocaleString()} away from LKR {ruleConfig.targetBonus.toLocaleString()} bonus
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="pt-2 border-t border-white/10 flex justify-between text-xs font-mono font-bold">
+                  <div className="pt-2 border-t border-slate-200 flex justify-between text-xs">
                     <div>
-                      <p className="text-[10px] text-slate-400 font-sans uppercase">Total Revenue</p>
-                      <p className="text-emerald-400">LKR {rep.totalRevenue.toLocaleString()}</p>
+                      <p className="text-[10px] text-slate-500 uppercase">Revenue</p>
+                      <p className="font-semibold text-slate-900">LKR {rep.totalRevenue.toLocaleString()}</p>
                     </div>
                     <div className="text-right">
-                      <p className="text-[10px] text-slate-400 font-sans uppercase">Payroll Payout</p>
-                      <p className="text-amber-300">LKR {totalPayout.toLocaleString()}</p>
+                      <p className="text-[10px] text-slate-500 uppercase">Payout</p>
+                      <p className="font-semibold text-slate-900">LKR {totalPayout.toLocaleString()}</p>
                     </div>
                   </div>
                 </div>

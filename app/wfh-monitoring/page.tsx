@@ -155,88 +155,88 @@ export default function WfhMonitoringPage() {
 
   return (
     <AppShell>
-      <div className="space-y-6 pb-12">
-        {/* Page Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="p-2 rounded-xl bg-cyan-50 text-cyan-600">
-                <MousePointer className="w-5 h-5" />
-              </span>
-              <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                WFH Mouse &amp; Activity Monitoring Dashboard
-              </h1>
+      <div className="space-y-5 pb-10">
+        {/* Clean Executive Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-[#1e3a5f] to-[#274c77] text-white p-5 rounded-xl shadow-xs">
+          <div className="flex items-center gap-3.5">
+            <div className="w-10 h-10 rounded-lg bg-white/10 border border-white/15 flex items-center justify-center shrink-0 text-blue-100">
+              <MousePointer className="w-5 h-5" />
             </div>
-            <p className="text-xs text-slate-500 mt-1">
-              Dedicated activity signal monitoring exclusively for approved Work-From-Home (WFH) employees during authorized shift hours.
-            </p>
+            <div>
+              <h1 className="text-lg font-bold text-white tracking-tight">
+                WFH Activity Monitoring
+              </h1>
+              <p className="text-xs text-blue-100/80 mt-0.5">
+                Activity signals for approved Work-From-Home staff during shift hours
+              </p>
+            </div>
           </div>
 
           <button
             onClick={fetchData}
-            className="btn-press flex items-center gap-2 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 px-4 py-2.5 rounded-2xl transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 text-xs font-semibold text-[#1e3a5f] bg-white hover:bg-blue-50 px-3.5 py-2 rounded-lg transition-colors cursor-pointer shrink-0"
           >
-            <RefreshCw className={clsx("w-3.5 h-3.5 text-cyan-600", loading && "animate-spin")} />
-            <span>Refresh Roster</span>
+            <RefreshCw className={clsx("w-3.5 h-3.5", loading && "animate-spin")} />
+            <span>Refresh</span>
           </button>
         </div>
 
         {/* WFH Executive Metric Cards Grid */}
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-3.5">
           <MetricCard
-            label="Total WFH Approved"
+            label="WFH Approved"
             value={String(data?.totalWfhEmployees || 0)}
-            sub="Official WFH Shift Today"
-            delta="WFH Mode Enabled"
+            sub="Official WFH shift"
+            delta="Enabled"
             progress={100}
-            gradient="bg-cyan-600"
+            gradient="bg-slate-700"
+            tint="bg-slate-100"
             icon={Home}
-            accent="border-t-cyan-500"
           />
           <MetricCard
-            label="Active WFH Workers"
+            label="Active Workers"
             value={String(data?.activeCount || 0)}
-            sub="🟢 Real-Time Input"
-            delta="Mouse/Keyboard Active"
+            sub="Real-time input"
+            delta="Active"
             progress={data?.totalWfhEmployees ? Math.round(((data?.activeCount || 0) / data.totalWfhEmployees) * 100) : 0}
             gradient="bg-emerald-600"
+            tint="bg-emerald-50"
             icon={Zap}
-            accent="border-t-emerald-500"
           />
           <MetricCard
-            label="Idle WFH Workers"
+            label="Idle Workers"
             value={String(data?.idleCount || 0)}
-            sub="🟡 No Input (3m+)"
-            delta="Threshold Exceeded"
+            sub="No input (3m+)"
+            delta="Idle"
             progress={data?.totalWfhEmployees ? Math.round(((data?.idleCount || 0) / data.totalWfhEmployees) * 100) : 0}
             gradient="bg-amber-500"
+            tint="bg-amber-50"
             icon={Clock}
-            accent="border-t-amber-500"
           />
           <MetricCard
             label="Offline / Ended"
             value={String(data?.offlineCount || 0)}
-            sub="🔴 Shift Completed"
-            delta="Outside WFH Hours"
+            sub="Shift completed"
+            delta="Offline"
             progress={data?.totalWfhEmployees ? Math.round(((data?.offlineCount || 0) / data.totalWfhEmployees) * 100) : 0}
-            gradient="bg-slate-600"
+            gradient="bg-slate-700"
+            tint="bg-slate-100"
             icon={CheckCircle2}
-            accent="border-t-slate-500"
           />
           <MetricCard
-            label="Total WFH Active Time"
+            label="Total WFH Active"
             value={data?.totalWfhActiveHoursStr || "0m"}
-            sub="Combined Work Hours"
-            delta="Aggregate WFH Active"
+            sub="Combined hours"
+            delta="Aggregate"
             progress={100}
             gradient="bg-blue-600"
+            tint="bg-blue-50"
             icon={MousePointer}
-            accent="border-t-blue-500"
           />
         </div>
 
         {/* Live WFH Roster Table */}
-        <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-4">
+        <div className="bg-white rounded-xl p-5 shadow-xs border border-slate-200 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-slate-100">
             <div>
               <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
@@ -276,10 +276,10 @@ export default function WfhMonitoringPage() {
                 onChange={(e) => setStatusFilter(e.target.value)}
                 className="text-xs px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-cyan-500 text-slate-800 font-medium cursor-pointer"
               >
-                <option value="all">All WFH Statuses</option>
-                <option value="Active">🟢 Active</option>
-                <option value="Idle">🟡 Idle</option>
-                <option value="Offline">🔴 Offline</option>
+                <option value="all">All Statuses</option>
+                <option value="Active">Active</option>
+                <option value="Idle">Idle</option>
+                <option value="Offline">Offline</option>
               </select>
             </div>
           </div>
