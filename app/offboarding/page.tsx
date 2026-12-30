@@ -13,7 +13,6 @@ import { csrfHeaders } from "@/lib/csrf-client";
 import clsx from "clsx";
 import MetricCard from "@/components/MetricCard";
 import MiniBarChart from "@/components/charts/MiniBarChart";
-import RelievingLetterModal from "@/components/RelievingLetterModal";
 
 type ChecklistItem = { item: string; done: boolean };
 
@@ -50,9 +49,6 @@ export default function OffboardingPage() {
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [now, setNow] = useState(new Date());
-
-  // Relieving Letter Modal state
-  const [letterCase, setLetterCase] = useState<OffboardingCase | null>(null);
 
   // Direct Initiate Offboarding Modal state
   const [initiateOpen, setInitiateOpen] = useState(false);
@@ -168,7 +164,7 @@ export default function OffboardingPage() {
       toast({
         variant: "success",
         title: "Employee Terminated Successfully!",
-        description: `Exit process completed & relieving letter generated for ${c.employee?.name || "Employee"}. 24-Hour Access Revocation active.`,
+        description: `Exit process completed for ${c.employee?.name || "Employee"}. 24-Hour Access Revocation active.`,
       });
     } else {
       toast({ variant: "error", title: "Couldn't complete exit process" });
@@ -249,7 +245,7 @@ export default function OffboardingPage() {
             <div>
               <h1 className="text-lg font-bold text-white">Offboarding</h1>
               <p className="text-xs text-blue-100/80 mt-0.5">
-                Manage employee exit checklists, access revocation, and relieving letters
+                Manage employee exit checklists and 24-hour access revocation
               </p>
             </div>
           </div>
@@ -306,7 +302,7 @@ export default function OffboardingPage() {
               label="Exit Completion Rate"
               value={`${completed.length}/${cases.length}`}
               sub="Total process ratio"
-              delta="Relieving letters sent"
+              delta="Completed"
               progress={cases.length ? (completed.length / cases.length) * 100 : 0}
               gradient="bg-emerald-600"
               tint="bg-emerald-50"
@@ -364,13 +360,7 @@ export default function OffboardingPage() {
                       </div>
                     </div>
 
-                    <div className="pt-1 flex items-center justify-between gap-2">
-                      <button
-                        onClick={() => setLetterCase(c)}
-                        className="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 font-medium text-xs flex items-center gap-1.5 border border-slate-200 cursor-pointer"
-                      >
-                        <FileText className="w-3.5 h-3.5 text-slate-500" /> Relieving Letter
-                      </button>
+                    <div className="pt-1 flex items-center justify-end gap-2">
                       <button
                         onClick={() => handleRevokeNow(c)}
                         disabled={busyId === c.id}
@@ -507,19 +497,15 @@ export default function OffboardingPage() {
                               </td>
                               <td className="py-3 px-4 text-right">
                                 <div className="flex items-center justify-end gap-2">
-                                  <button
-                                    onClick={() => setLetterCase(c)}
-                                    className="px-3 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-700 font-medium text-xs inline-flex items-center gap-1 border border-slate-200 cursor-pointer"
-                                  >
-                                    <FileText className="w-3.5 h-3.5 text-slate-500" /> Relieving Letter
-                                  </button>
-                                  {!isRevoked && (
+                                  {!isRevoked ? (
                                     <button
                                       onClick={() => handleRevokeNow(c)}
                                       className="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-medium text-xs inline-flex items-center gap-1 cursor-pointer"
                                     >
                                       <Zap className="w-3.5 h-3.5" /> Revoke Now
                                     </button>
+                                  ) : (
+                                    <span className="text-[11px] text-slate-400">Completed</span>
                                   )}
                                 </div>
                               </td>
@@ -534,24 +520,6 @@ export default function OffboardingPage() {
             </div>
           )}
         </div>
-
-        {/* OFFICIAL RELIEVING / TERMINATION LETTER MODAL */}
-        {letterCase && (
-          <RelievingLetterModal
-            isOpen={!!letterCase}
-            onClose={() => setLetterCase(null)}
-            caseData={{
-              id: letterCase.id,
-              employeeName: letterCase.employee?.name || "Employee Name",
-              designation: letterCase.employee?.title || "Software Developer",
-              department: letterCase.employee?.department || "IT Department",
-              reason: letterCase.reason || "Resignation / Company Policy",
-              lastWorkingDay: letterCase.last_working_day || (letterCase.exit_completed_at ? new Date(letterCase.exit_completed_at).toLocaleDateString("en-GB") : undefined),
-              exitCompletedAt: letterCase.exit_completed_at || letterCase.created_at,
-              relievingLetterNumber: letterCase.relieving_letter_number || "HR/LET/2026/081",
-            }}
-          />
-        )}
 
         {/* INITIATE OFFBOARDING MODAL */}
         {initiateOpen && (
