@@ -275,6 +275,7 @@ export async function POST(req: NextRequest) {
         role: user.role,
         department: user.department,
         title: user.title,
+        isPlatformAdmin: user.role === "super_admin" && !user.company_id,
       },
     });
     res.cookies.set(SESSION_COOKIE, token, {

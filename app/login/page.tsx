@@ -119,7 +119,7 @@ function LoginForm() {
       }
 
       // Hard redirect to clear client router cache and guarantee session cookie application
-      const nextUrl = params.get("next") || "/";
+      const nextUrl = params.get("next") || (data.user?.isPlatformAdmin ? "/developer-super-admin" : "/");
       window.location.href = nextUrl;
     } catch (err) {
       console.error("Login error:", err);
