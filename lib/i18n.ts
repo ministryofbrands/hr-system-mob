@@ -1,0 +1,62 @@
+export type Language = "en" | "si" | "ta";
+
+export const DICTIONARY: Record<Language, Record<string, string>> = {
+  en: {
+    dashboard: "Dashboard",
+    employees: "Employees",
+    attendance: "Attendance",
+    leave: "Leave Management",
+    payroll: "Payroll & Compensation",
+    expenses: "Expenses Tracker",
+    recruitment: "Recruitment & ATS",
+    performance: "360° Performance & OKRs",
+    learning: "LMS & Skill Matrix",
+    settings: "Company Settings",
+    flight_risk: "AI Attrition Risk",
+    bank_export: "Bulk Bank Salary Export",
+    welcome: "Welcome back to MOB HR System",
+    clock_in: "Clock In",
+    clock_out: "Clock Out",
+    search: "Search...",
+  },
+  si: {
+    dashboard: "පාලක පුවරුව (Dashboard)",
+    employees: "සේවකයින් (Employees)",
+    attendance: "පැමිණීම (Attendance)",
+    leave: "නිවාඩු කළමනාකරණය (Leave)",
+    payroll: "වැටුප් සහ දීමනා (Payroll)",
+    expenses: "වියදම් සටහන් (Expenses)",
+    recruitment: "බඳවා ගැනීම් (ATS)",
+    performance: "කාර්යසාධන ඇගයීම (Performance)",
+    learning: "පුහුණු සහ කුසලතා (LMS)",
+    settings: "ආයතනික සැකසුම් (Settings)",
+    flight_risk: "සේවක ඉවත්වීමේ අවදානම",
+    bank_export: "බැංකු වැටුප් ගොනුව (SLIPS)",
+    welcome: "සාදරයෙන් පිළිගනිමු",
+    clock_in: "පැමිණීම සටහන් කරන්න",
+    clock_out: "පිටවීම සටහන් කරන්න",
+    search: "සොයන්න...",
+  },
+  ta: {
+    dashboard: "முகப்பு පුවරු (Dashboard)",
+    employees: "ஊழியர்கள் (Employees)",
+    attendance: "வருகை (Attendance)",
+    leave: "விடுப்பு மேலாண்மை (Leave)",
+    payroll: "சம்பளம் (Payroll)",
+    expenses: "செலவு டிராக்கர் (Expenses)",
+    recruitment: "நியமனங்கள் (ATS)",
+    performance: "செயல்திறன் மதிப்பீடு (Performance)",
+    learning: "பயிற்சி மற்றும் திறன்கள் (LMS)",
+    settings: "நிறுவன அமைப்புகள் (Settings)",
+    flight_risk: "ஊழியர் வெளியேற்ற அபாயம்",
+    bank_export: "வங்கி சம்பள கோப்பு (SLIPS)",
+    welcome: "நல்வரவு",
+    clock_in: "வருகை பதிவு செய்",
+    clock_out: "வெளியேறல் பதிவு செய்",
+    search: "தேடுக...",
+  },
+};
+
+export function t(key: string, lang: Language = "en"): string {
+  return DICTIONARY[lang]?.[key] || DICTIONARY.en[key] || key;
+}

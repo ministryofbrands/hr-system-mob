@@ -1,0 +1,14 @@
+node_modules/
+.next/
+.env
+.env.local
+.env*.local
+tsconfig.tsbuildinfo
+release/
+release-out/
+desktop-dist/
+desktop-staging/
+public/downloads/
+dist-electron/
+
+.vercel

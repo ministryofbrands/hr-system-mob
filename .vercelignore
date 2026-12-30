@@ -1,0 +1,8 @@
+desktop-dist
+desktop-staging
+dist-electron
+asar-test-out
+.next
+node_modules
+*.exe
+*.log

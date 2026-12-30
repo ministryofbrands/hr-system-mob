@@ -1,0 +1,12 @@
+-- Adds a `bonus` field alongside the existing `allowances` field so HR
+-- Admin / HR Director / Super Admin can top up an employee's payslip for
+-- the current cycle (e.g. a one-off performance bonus) before finalizing
+-- payroll. Editable via PATCH /api/payroll/[id] while the payslip is still
+-- pending — once finalized ("Paid"), it's locked.
+--
+-- Note: `allowances` already existed in 0001_init.sql but was never
+-- factored into `net` (it was always synced as 0) — this migration doesn't
+-- change the column, but app/api/payroll/route.ts and
+-- app/api/payroll/[id]/route.ts are updated alongside it to actually
+-- include both allowances and bonus in the net pay calculation.
+alter table public.payslips add column if not exists bonus numeric not null default 0;

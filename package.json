@@ -1,0 +1,117 @@
+{
+  "name": "nexahr",
+  "version": "0.1.0",
+  "description": "MOB HR Enterprise System Desktop Application",
+  "author": "MOB HR Ltd",
+  "private": true,
+  "main": "dist-electron/main.js",
+  "scripts": {
+    "dev": "next dev --webpack",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "seed": "tsx scripts/seed.ts",
+    "create-admin": "tsx scripts/create-super-admin.ts",
+    "sync:biometric": "tsx scripts/hikvision-sync.ts",
+    "sync:watch": "tsx scripts/hikvision-sync.ts --watch",
+    "sync:local": "tsx scripts/hikvision-sync.ts --local",
+    "sync:local:watch": "tsx scripts/hikvision-sync.ts --local --watch",
+    "desktop:build-electron": "tsc -p tsconfig.electron.json",
+    "desktop:stage": "node -e \"require('fs').mkdirSync('desktop-staging',{recursive:true}); require('fs').copyFileSync('package.json','desktop-staging/package.json')\"",
+    "desktop:dev": "npm run desktop:build-electron && electron .",
+    "desktop:start": "npm run desktop:build-electron && electron .",
+    "desktop:package": "npm run desktop:build-electron && electron-builder",
+    "electron:dev": "npm run desktop:dev",
+    "electron:start": "npm run desktop:start",
+    "electron:build": "npm run desktop:package"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.1.1",
+    "@supabase/ssr": "^0.12.3",
+    "@supabase/supabase-js": "^2.110.7",
+    "@types/leaflet": "^1.9.22",
+    "bcryptjs": "^2.4.3",
+    "clsx": "^2.1.1",
+    "dotenv": "^16.4.5",
+    "framer-motion": "^11.11.17",
+    "jsonwebtoken": "^9.0.2",
+    "leaflet": "^1.9.4",
+    "lucide-react": "^1.24.0",
+    "next": "16.2.10",
+    "otpauth": "^9.3.4",
+    "pdfkit": "^0.15.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "recharts": "^2.12.7",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/jsonwebtoken": "^9.0.7",
+    "@types/node": "^20.14.15",
+    "@types/pdfkit": "^0.13.5",
+    "@types/qrcode": "^1.5.5",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitest/coverage-v8": "^4.1.10",
+    "autoprefixer": "^10.4.20",
+    "concurrently": "^8.2.2",
+    "electron": "^31.7.7",
+    "electron-builder": "^24.13.3",
+    "eslint": "^9.17.0",
+    "eslint-config-next": "16.2.10",
+    "postcss": "^8.4.41",
+    "tailwindcss": "^3.4.10",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3",
+    "vitest": "^4.1.10",
+    "wait-on": "^7.2.0"
+  },
+  "build": {
+    "appId": "com.mobhr.system",
+    "productName": "MOB HR System",
+    "executableName": "MOB HR System",
+    "directories": {
+      "output": "desktop-dist"
+    },
+    "files": [
+      "dist-electron/**/*",
+      "package.json",
+      "!node_modules/**/*",
+      "!**/node_modules/**/*",
+      "!desktop-staging/**/*",
+      "!desktop-dist/**/*",
+      "!release/**/*",
+      "!release-out/**/*"
+    ],
+    "asar": true,
+    "compression": "normal",
+    "win": {
+      "target": [
+        "nsis",
+        "zip"
+      ],
+      "icon": "build/icon.png",
+      "requestedExecutionLevel": "asInvoker"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "MOB HR System",
+      "uninstallDisplayName": "MOB HR System"
+    },
+    "icon": "build/icon.png",
+    "extraResources": [
+      "build/icon.png",
+      "public/nexahr-logo.png"
+    ]
+  }
+}
