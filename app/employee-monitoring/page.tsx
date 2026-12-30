@@ -109,99 +109,97 @@ export default function EmployeeMonitoringPage() {
   return (
     <AppShell>
       <div className="space-y-6 pb-12">
-        {/* Page Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="p-2 rounded-xl bg-blue-50 text-blue-600">
-                <Activity className="w-5 h-5" />
-              </span>
-              <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                {isHrOrAdmin ? "Employee Activity & Real-Time Location Dashboard" : "My Activity & Location Transparency"}
-              </h1>
+        {/* Clean Executive Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-[#1e3a5f] to-[#274c77] text-white p-5 rounded-xl shadow-xs">
+          <div className="flex items-center gap-3.5">
+            <div className="w-10 h-10 rounded-lg bg-white/10 border border-white/15 flex items-center justify-center shrink-0 text-blue-100">
+              <Activity className="w-5 h-5" />
             </div>
-            <p className="text-xs text-slate-500 mt-1">
-              {isHrOrAdmin
-                ? "Enterprise monitoring console with real-time location integrity, activity signals, and automatic shift shutdown."
-                : "Your personal working hours status, device permission, and automatic working-hours shutdown transparency."}
-            </p>
+            <div>
+              <h1 className="text-lg font-bold text-white tracking-tight">
+                {isHrOrAdmin ? "Activity & Live Location" : "My Activity & Location"}
+              </h1>
+              <p className="text-xs text-blue-100/80 mt-0.5">
+                {isHrOrAdmin
+                  ? "Real-time location, activity status, and shift tracking"
+                  : "Personal working hours status and shift tracking"}
+              </p>
+            </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <button
-              onClick={fetchData}
-              className="btn-press flex items-center gap-2 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 px-4 py-2.5 rounded-2xl transition-colors cursor-pointer"
-            >
-              <RefreshCw className={clsx("w-3.5 h-3.5 text-blue-600", loading && "animate-spin")} />
-              <span>Refresh Data</span>
-            </button>
-          </div>
+          <button
+            onClick={fetchData}
+            className="flex items-center gap-1.5 text-xs font-semibold text-[#1e3a5f] bg-white hover:bg-blue-50 px-3.5 py-2 rounded-lg transition-colors cursor-pointer shrink-0"
+          >
+            <RefreshCw className={clsx("w-3.5 h-3.5", loading && "animate-spin")} />
+            <span>Refresh</span>
+          </button>
         </div>
 
         {/* HR / ADMIN EXECUTIVE MONITORING VIEW */}
         {isHrOrAdmin && (
-          <div className="space-y-6">
+          <div className="space-y-5">
             {/* Metric Cards Grid */}
             <div className="grid grid-cols-2 lg:grid-cols-6 gap-3.5">
               <MetricCard
                 label="Total Monitored"
                 value={String(data?.totalEmployees || 0)}
-                sub="Active Personnel"
-                delta="Registered Staff"
+                sub="Active staff"
+                delta="Registered"
                 progress={100}
-                gradient="bg-blue-600"
+                gradient="bg-slate-700"
+                tint="bg-slate-100"
                 icon={Users}
-                accent="border-t-blue-500"
               />
               <MetricCard
                 label="Active Working"
                 value={String(data?.activeCount || 0)}
-                sub="🟢 Real-Time Input"
-                delta="Actively Interacting"
+                sub="Real-time input"
+                delta="Active"
                 progress={data?.totalEmployees ? Math.round(((data?.activeCount || 0) / data.totalEmployees) * 100) : 0}
                 gradient="bg-emerald-600"
+                tint="bg-emerald-50"
                 icon={Zap}
-                accent="border-t-emerald-500"
               />
               <MetricCard
                 label="Idle Employees"
                 value={String(data?.idleCount || 0)}
-                sub="🟡 No Input (3m+)"
-                delta="Temporarily Inactive"
+                sub="No input (3m+)"
+                delta="Idle"
                 progress={data?.totalEmployees ? Math.round(((data?.idleCount || 0) / data.totalEmployees) * 100) : 0}
                 gradient="bg-amber-500"
+                tint="bg-amber-50"
                 icon={Clock}
-                accent="border-t-amber-500"
               />
               <MetricCard
                 label="In Office HQ"
                 value={String(data?.inOfficeCount || 0)}
-                sub="🏢 Inside Perimeter"
+                sub="Inside perimeter"
                 delta="HQ Geofence"
                 progress={data?.totalEmployees ? Math.round(((data?.inOfficeCount || 0) / data.totalEmployees) * 100) : 0}
-                gradient="bg-indigo-600"
+                gradient="bg-blue-600"
+                tint="bg-blue-50"
                 icon={Building2}
-                accent="border-t-indigo-500"
               />
               <MetricCard
                 label="WFH Approved"
                 value={String(data?.wfhCount || 0)}
-                sub="🏡 Remote Work"
+                sub="Remote work"
                 delta="WFH Mode"
                 progress={data?.totalEmployees ? Math.round(((data?.wfhCount || 0) / data.totalEmployees) * 100) : 0}
-                gradient="bg-cyan-600"
+                gradient="bg-slate-700"
+                tint="bg-slate-100"
                 icon={Home}
-                accent="border-t-cyan-500"
               />
               <MetricCard
                 label="Geofence Breaches"
                 value={String(data?.breachCount || 0)}
-                sub={data?.breachCount ? "🚨 Out-of-Bounds" : "Zero Alerts"}
-                delta="Outside Office Area"
+                sub={data?.breachCount ? "Out of bounds" : "Zero alerts"}
+                delta="Perimeter"
                 progress={data?.breachCount ? 100 : 0}
                 gradient="bg-rose-600"
+                tint="bg-rose-50"
                 icon={ShieldAlert}
-                accent="border-t-rose-500"
               />
             </div>
 
@@ -227,7 +225,7 @@ export default function EmployeeMonitoringPage() {
             )}
 
             {/* Real-Time Live Employee Status Table */}
-            <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-4">
+            <div className="bg-white rounded-xl p-5 shadow-xs border border-slate-200 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-slate-100">
                 <div>
                   <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
@@ -266,9 +264,9 @@ export default function EmployeeMonitoringPage() {
                     className="text-xs px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-blue-500 text-slate-800 font-medium cursor-pointer"
                   >
                     <option value="all">All Statuses</option>
-                    <option value="active">🟢 Active</option>
-                    <option value="idle">🟡 Idle</option>
-                    <option value="offline">🔴 Offline</option>
+                    <option value="active">Active</option>
+                    <option value="idle">Idle</option>
+                    <option value="offline">Offline</option>
                   </select>
                 </div>
               </div>
