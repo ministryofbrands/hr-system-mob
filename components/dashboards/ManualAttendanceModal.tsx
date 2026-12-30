@@ -227,89 +227,82 @@ export default function ManualAttendanceModal({
   const isPastDate = date < new Date().toISOString().slice(0, 10);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 animate-in fade-in overflow-hidden">
-      <div className="bg-white rounded-2xl max-w-[425px] w-full shadow-2xl border border-slate-200 flex flex-col max-h-[85vh] overflow-hidden animate-in zoom-in-95">
-        {/* Header - Stays pinned at top */}
-        <div className="flex items-center justify-between px-4 pt-3.5 pb-2.5 border-b border-slate-100 shrink-0 bg-white">
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-sm shrink-0">
-              <UserCheck className="w-3.5 h-3.5" />
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 overflow-hidden">
+      <div className="bg-white rounded-xl max-w-lg w-full shadow-xl border border-slate-200 flex flex-col max-h-[88vh] overflow-hidden">
+        {/* Header */}
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 shrink-0 bg-white">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-[#1e3a5f]/10 text-[#1e3a5f] flex items-center justify-center shrink-0">
+              <UserCheck className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-extrabold text-slate-900 text-sm leading-tight">Manual Attendance</h3>
-              <p className="text-[10px] text-slate-500 leading-tight">Record or backfill attendance entries</p>
+              <h3 className="font-semibold text-slate-900 text-sm leading-tight">Manual Attendance</h3>
+              <p className="text-[11px] text-slate-500 leading-tight">Record or update employee attendance</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
+            className="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Form with scrollable body and fixed footer */}
+        {/* Form */}
         <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0 overflow-hidden">
-          {/* Scrollable Form Body */}
-          <div className="flex-1 overflow-y-auto px-4 py-3 space-y-2.5 text-xs">
-            {/* Existing Record Found Status Indicator */}
+          <div className="flex-1 overflow-y-auto px-5 py-4 space-y-3.5 text-xs">
             {checkingRecord ? (
-              <div className="bg-slate-50 border border-slate-200 p-2 rounded-xl text-[10.5px] text-slate-500 flex items-center gap-2">
-                <Loader2 className="w-3 h-3 animate-spin text-emerald-600" />
-                <span>Checking records for {date}...</span>
+              <div className="bg-slate-50 border border-slate-200 p-2.5 rounded-lg text-[11px] text-slate-500 flex items-center gap-2">
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-slate-600" />
+                <span>Checking existing record for {date}...</span>
               </div>
             ) : existingRecord ? (
-              <div className="bg-purple-50 border border-purple-200 p-2.5 rounded-xl text-[11px] text-purple-900 flex items-start gap-2">
-                <Info className="w-3.5 h-3.5 text-purple-600 shrink-0 mt-0.5" />
+              <div className="bg-blue-50/70 border border-blue-200 p-3 rounded-lg text-[11px] text-slate-800 flex items-start gap-2">
+                <Info className="w-3.5 h-3.5 text-blue-600 shrink-0 mt-0.5" />
                 <div className="space-y-0.5">
-                  <p className="font-bold">Existing Attendance Found ({date})</p>
-                  <p className="text-[10.5px] text-purple-700 leading-snug">
-                    Marked as <span className="font-bold">{existingRecord.status}</span> ({existingRecord.hours || 0} hrs
+                  <p className="font-semibold text-slate-900">Existing Record Found ({date})</p>
+                  <p className="text-slate-600">
+                    Marked as <span className="font-semibold">{existingRecord.status}</span> ({existingRecord.hours || 0} hrs
                     {existingRecord.check_in ? `, In: ${existingRecord.check_in}` : ""}
-                    {existingRecord.check_out ? `, Out: ${existingRecord.check_out}` : ""}).
-                    Saving will update this record.
+                    {existingRecord.check_out ? `, Out: ${existingRecord.check_out}` : ""}). Saving will update this entry.
                   </p>
                 </div>
               </div>
             ) : (
-              <div className="bg-emerald-50/80 border border-emerald-200 p-2 rounded-xl text-[10.5px] text-emerald-900 flex items-center gap-2">
-                <Sparkles className="w-3 h-3 text-emerald-600 shrink-0" />
+              <div className="bg-slate-50 border border-slate-200 p-2.5 rounded-lg text-[11px] text-slate-600 flex items-center gap-2">
+                <Info className="w-3.5 h-3.5 text-slate-500 shrink-0" />
                 <span>
-                  {isPastDate ? (
-                    <>Back-filling <strong>previous date</strong> ({date}). A new record will be created.</>
-                  ) : (
-                    <>New attendance entry for {date}.</>
-                  )}
+                  {isPastDate ? `Back-filling attendance for ${date}.` : `Creating attendance entry for ${date}.`}
                 </span>
               </div>
             )}
 
             {error && (
-              <div className="bg-rose-50 border border-rose-200 text-rose-700 text-[11px] p-2 rounded-xl flex items-center gap-2">
-                <AlertCircle className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+              <div className="bg-rose-50 border border-rose-200 text-rose-700 text-xs p-2.5 rounded-lg flex items-center gap-2">
+                <AlertCircle className="w-3.5 h-3.5 text-rose-600 shrink-0" />
                 <span>{error}</span>
               </div>
             )}
 
             {/* Employee Selection */}
             <div>
-              <label className="block font-bold text-slate-700 text-[11px] mb-1">
-                Select Employee <span className="text-rose-500">*</span>
+              <label className="block font-medium text-slate-700 text-xs mb-1">
+                Employee <span className="text-rose-600">*</span>
               </label>
               {loadingEmps ? (
-                <div className="p-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-400 flex items-center gap-2 text-[11px]">
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-600" /> Loading employees...
+                <div className="p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-500 flex items-center gap-2 text-xs">
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-slate-600" /> Loading employees...
                 </div>
               ) : employees.length === 0 ? (
-                <div className="p-2 bg-amber-50 border border-amber-200 rounded-xl text-amber-800 text-[11px]">
-                  No active company employees found.
+                <div className="p-2.5 bg-amber-50 border border-amber-200 rounded-lg text-amber-800 text-xs">
+                  No active employees found.
                 </div>
               ) : (
                 <select
                   required
                   value={selectedUserId}
                   onChange={(e) => setSelectedUserId(e.target.value)}
-                  className="w-full text-xs py-2 px-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-emerald-500 font-semibold text-slate-800"
+                  className="w-full text-xs py-2 px-3 bg-slate-50 border border-slate-200 rounded-lg outline-none focus:border-[#1e3a5f] font-medium text-slate-800"
                 >
                   {employees.map((emp) => (
                     <option key={emp.id} value={emp.id}>
@@ -320,31 +313,30 @@ export default function ManualAttendanceModal({
               )}
             </div>
 
-            {/* Quick Date Chips */}
+            {/* Date */}
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="font-bold text-slate-700 text-[11px] flex items-center gap-1">
-                  <CalendarDays className="w-3 h-3 text-emerald-600" />
-                  Attendance Date <span className="text-rose-500">*</span>
+                <label className="font-medium text-slate-700 text-xs flex items-center gap-1.5">
+                  <CalendarDays className="w-3.5 h-3.5 text-slate-500" />
+                  Date <span className="text-rose-600">*</span>
                 </label>
                 {isPastDate && (
-                  <span className="text-[9.5px] font-bold text-amber-700 bg-amber-100 px-1.5 py-0.2 rounded-full border border-amber-200">
+                  <span className="text-[10px] font-medium text-slate-600 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
                     Previous Date
                   </span>
                 )}
               </div>
 
-              {/* Quick date chips - fully wrapped, zero horizontal scrollbar */}
-              <div className="flex flex-wrap items-center gap-1 mb-1.5">
+              <div className="flex flex-wrap items-center gap-1.5 mb-2">
                 {quickDates.map((qd) => (
                   <button
                     key={qd.label}
                     type="button"
                     onClick={() => setDate(qd.dateStr)}
-                    className={`px-2 py-0.5 rounded-lg text-[9.5px] font-bold border transition-all cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-md text-[11px] font-medium border transition-colors cursor-pointer ${
                       date === qd.dateStr
-                        ? "bg-emerald-600 text-white border-emerald-600 shadow-xs"
-                        : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
+                        ? "bg-[#1e3a5f] text-white border-[#1e3a5f]"
+                        : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
                     }`}
                   >
                     {qd.label} ({qd.dateStr.slice(5)})
@@ -357,62 +349,62 @@ export default function ManualAttendanceModal({
                 required
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full text-xs py-1.5 px-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-emerald-500 font-bold text-slate-800"
+                className="w-full text-xs py-2 px-3 bg-slate-50 border border-slate-200 rounded-lg outline-none focus:border-[#1e3a5f] font-medium text-slate-800"
               />
             </div>
 
-            {/* 1-Click Shift Presets */}
+            {/* Quick Presets */}
             <div>
-              <label className="block font-bold text-slate-700 text-[11px] mb-1">Quick Presets (1-Click Fill):</label>
-              <div className="flex flex-wrap gap-1">
+              <label className="block font-medium text-slate-700 text-xs mb-1">Quick Presets</label>
+              <div className="flex flex-wrap gap-1.5">
                 <button
                   type="button"
                   onClick={() => applyPreset("full_day")}
-                  className="px-2 py-0.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold rounded-lg border border-emerald-200 transition-all text-[10px] cursor-pointer"
+                  className="px-2.5 py-1 bg-slate-50 hover:bg-slate-100 text-slate-700 font-medium rounded-md border border-slate-200 transition-colors text-[11px] cursor-pointer"
                 >
-                  🟢 Full Day (8:30-17:00)
+                  Full Day (08:30–17:00)
                 </button>
                 <button
                   type="button"
                   onClick={() => applyPreset("overtime")}
-                  className="px-2 py-0.5 bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold rounded-lg border border-amber-300 transition-all text-[10px] cursor-pointer"
+                  className="px-2.5 py-1 bg-slate-50 hover:bg-slate-100 text-slate-700 font-medium rounded-md border border-slate-200 transition-colors text-[11px] cursor-pointer"
                 >
-                  ⚡ OT + 2h
+                  OT +2h
                 </button>
                 <button
                   type="button"
                   onClick={() => applyPreset("late")}
-                  className="px-2 py-0.5 bg-amber-50 hover:bg-amber-100 text-amber-700 font-bold rounded-lg border border-amber-200 transition-all text-[10px] cursor-pointer"
+                  className="px-2.5 py-1 bg-slate-50 hover:bg-slate-100 text-slate-700 font-medium rounded-md border border-slate-200 transition-colors text-[11px] cursor-pointer"
                 >
-                  🟡 Late (09:25)
+                  Late (09:25)
                 </button>
                 <button
                   type="button"
                   onClick={() => applyPreset("half_day")}
-                  className="px-2 py-0.5 bg-purple-50 hover:bg-purple-100 text-purple-700 font-bold rounded-lg border border-purple-200 transition-all text-[10px] cursor-pointer"
+                  className="px-2.5 py-1 bg-slate-50 hover:bg-slate-100 text-slate-700 font-medium rounded-md border border-slate-200 transition-colors text-[11px] cursor-pointer"
                 >
-                  🟣 Half Day
+                  Half Day
                 </button>
                 <button
                   type="button"
                   onClick={() => applyPreset("wfh")}
-                  className="px-2 py-0.5 bg-cyan-50 hover:bg-cyan-100 text-cyan-800 font-bold rounded-lg border border-cyan-200 transition-all text-[10px] cursor-pointer"
+                  className="px-2.5 py-1 bg-slate-50 hover:bg-slate-100 text-slate-700 font-medium rounded-md border border-slate-200 transition-colors text-[11px] cursor-pointer"
                 >
-                  🏠 WFH
+                  WFH
                 </button>
                 <button
                   type="button"
                   onClick={() => applyPreset("absent")}
-                  className="px-2 py-0.5 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold rounded-lg border border-rose-200 transition-all text-[10px] cursor-pointer"
+                  className="px-2.5 py-1 bg-slate-50 hover:bg-slate-100 text-slate-700 font-medium rounded-md border border-slate-200 transition-colors text-[11px] cursor-pointer"
                 >
-                  🔴 Absent
+                  Absent
                 </button>
               </div>
             </div>
 
             {/* Attendance Status Selector */}
             <div>
-              <label className="block font-bold text-slate-700 text-[11px] mb-1">Attendance Status</label>
+              <label className="block font-medium text-slate-700 text-xs mb-1">Status</label>
               <select
                 value={status}
                 onChange={(e) => {
@@ -420,10 +412,10 @@ export default function ManualAttendanceModal({
                   setStatus(val);
                   if (val.includes("Overtime")) setIsOvertime(true);
                 }}
-                className="w-full text-xs py-1.5 px-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-emerald-500 font-semibold text-slate-800"
+                className="w-full text-xs py-2 px-3 bg-slate-50 border border-slate-200 rounded-lg outline-none focus:border-[#1e3a5f] font-medium text-slate-800"
               >
                 <option value="Present">Present (On Time)</option>
-                <option value="Present (Overtime)">⚡ Present + Overtime (OT)</option>
+                <option value="Present (Overtime)">Present + Overtime (OT)</option>
                 <option value="Late">Late Morning</option>
                 <option value="Half Day">Half Day</option>
                 <option value="Present (WFH)">Present (WFH)</option>
@@ -435,53 +427,49 @@ export default function ManualAttendanceModal({
 
             {/* Check-In and Check-Out Times */}
             {status !== "Absent" && status !== "On Leave" && (
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-slate-700 text-[11px] mb-0.5">Check-in</label>
+                  <label className="block font-medium text-slate-700 text-xs mb-1">Check-in Time</label>
                   <input
                     type="time"
                     value={checkInTime}
                     onChange={(e) => setCheckInTime(e.target.value)}
-                    className="w-full text-xs py-1.5 px-2 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-emerald-500 font-medium text-slate-800"
+                    className="w-full text-xs py-2 px-3 bg-slate-50 border border-slate-200 rounded-lg outline-none focus:border-[#1e3a5f] font-medium text-slate-800"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-bold text-slate-700 text-[11px] mb-0.5">Check-out</label>
+                  <label className="block font-medium text-slate-700 text-xs mb-1">Check-out Time</label>
                   <input
                     type="time"
                     value={checkOutTime}
                     onChange={(e) => setCheckOutTime(e.target.value)}
-                    className="w-full text-xs py-1.5 px-2 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-emerald-500 font-medium text-slate-800"
+                    className="w-full text-xs py-2 px-3 bg-slate-50 border border-slate-200 rounded-lg outline-none focus:border-[#1e3a5f] font-medium text-slate-800"
                   />
                 </div>
               </div>
             )}
 
-            {/* OVERTIME (OT) MARKING SECTION */}
+            {/* Overtime Section */}
             {status !== "Absent" && status !== "On Leave" && (
-              <div className="p-2.5 bg-amber-50/80 border border-amber-200 rounded-xl space-y-2">
+              <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <label className="flex items-center gap-1.5 cursor-pointer text-[11px] font-extrabold text-amber-950">
+                  <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-slate-800">
                     <input
                       type="checkbox"
                       checked={isOvertime || status.includes("Overtime")}
                       onChange={(e) => setIsOvertime(e.target.checked)}
-                      className="w-3.5 h-3.5 rounded text-amber-600 focus:ring-amber-500"
+                      className="w-3.5 h-3.5 rounded text-[#1e3a5f]"
                     />
-                    <Zap className="w-3.5 h-3.5 text-amber-600 fill-amber-500" />
-                    Overtime (OT) / Over-Working
+                    Include Overtime (OT)
                   </label>
-                  <span className="text-[9px] font-bold bg-amber-200/60 text-amber-900 px-1.5 py-0.2 rounded-full border border-amber-300">
-                    HR Override
-                  </span>
                 </div>
 
                 {(isOvertime || status.includes("Overtime")) && (
-                  <div className="space-y-2 pt-1.5 border-t border-amber-200/60 animate-in fade-in">
-                    <div className="grid grid-cols-2 gap-2">
+                  <div className="space-y-2 pt-2 border-t border-slate-200">
+                    <div className="grid grid-cols-2 gap-2.5">
                       <div>
-                        <label className="block font-bold text-amber-900 text-[10px] mb-0.5">OT Hours</label>
+                        <label className="block font-medium text-slate-600 text-[11px] mb-1">OT Hours</label>
                         <input
                           type="number"
                           step="0.5"
@@ -489,17 +477,17 @@ export default function ManualAttendanceModal({
                           max="12"
                           value={otHours}
                           onChange={(e) => setOtHours(e.target.value)}
-                          className="w-full text-xs py-1 px-2 bg-white border border-amber-300 rounded-lg outline-none focus:border-amber-500 font-bold text-slate-900"
-                          placeholder="e.g. 2.0"
+                          className="w-full text-xs py-1.5 px-2.5 bg-white border border-slate-200 rounded-lg outline-none focus:border-[#1e3a5f] font-medium text-slate-900"
+                          placeholder="2.0"
                         />
                       </div>
 
                       <div>
-                        <label className="block font-bold text-amber-900 text-[10px] mb-0.5">OT Rate</label>
+                        <label className="block font-medium text-slate-600 text-[11px] mb-1">OT Rate</label>
                         <select
                           value={otRate}
                           onChange={(e) => setOtRate(e.target.value)}
-                          className="w-full text-xs py-1 px-1.5 bg-white border border-amber-300 rounded-lg outline-none focus:border-amber-500 font-bold text-slate-900"
+                          className="w-full text-xs py-1.5 px-2 bg-white border border-slate-200 rounded-lg outline-none focus:border-[#1e3a5f] font-medium text-slate-900"
                         >
                           <option value="1.5">1.5x (Normal)</option>
                           <option value="2.0">2.0x (Holiday)</option>
@@ -508,60 +496,44 @@ export default function ManualAttendanceModal({
                       </div>
                     </div>
 
-                    <div>
-                      <input
-                        type="text"
-                        value={otReason}
-                        onChange={(e) => setOtReason(e.target.value)}
-                        placeholder="Overtime authorization reason..."
-                        className="w-full text-[11px] py-1 px-2 bg-white border border-amber-300 rounded-lg outline-none focus:border-amber-500 font-medium text-slate-900"
-                      />
-                    </div>
+                    <input
+                      type="text"
+                      value={otReason}
+                      onChange={(e) => setOtReason(e.target.value)}
+                      placeholder="Overtime authorization reason..."
+                      className="w-full text-xs py-1.5 px-2.5 bg-white border border-slate-200 rounded-lg outline-none focus:border-[#1e3a5f] text-slate-900"
+                    />
                   </div>
                 )}
               </div>
             )}
 
-            {/* Reason / HR Audit Note */}
+            {/* Note */}
             <div>
-              <label className="block font-bold text-slate-700 text-[11px] mb-0.5">Reason / HR Audit Note</label>
+              <label className="block font-medium text-slate-700 text-xs mb-1">HR Note</label>
               <textarea
-                rows={1}
+                rows={2}
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                placeholder="Reason or audit note..."
-                className="w-full text-xs py-1.5 px-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-emerald-500 font-medium text-slate-800"
+                placeholder="Optional reason or audit note..."
+                className="w-full text-xs py-2 px-3 bg-slate-50 border border-slate-200 rounded-lg outline-none focus:border-[#1e3a5f] text-slate-800 resize-none"
               />
-            </div>
-
-            {/* Location Mapping Indicator Callout */}
-            <div className="p-2 bg-emerald-50/80 border border-emerald-200 rounded-xl flex items-center gap-2 text-[10.5px] text-emerald-950">
-              <MapPin className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-              <p className="leading-snug">
-                {status.includes("WFH") ? (
-                  <>Tagged as <span className="font-bold text-blue-700">🔵 WFH Approved</span>.</>
-                ) : status === "Absent" ? (
-                  <>Tagged as <span className="font-bold text-rose-700">🔴 Absent</span>.</>
-                ) : (
-                  <>Tagged as <span className="font-bold text-emerald-700">🟢 [Manual HR Entry] Office HQ</span> in Audit Logs.</>
-                )}
-              </p>
             </div>
           </div>
 
-          {/* Sticky/Fixed Footer at bottom of card */}
-          <div className="px-4 py-2.5 flex items-center justify-end gap-2 border-t border-slate-100 shrink-0 bg-white">
+          {/* Sticky Footer */}
+          <div className="px-5 py-3 flex items-center justify-end gap-2 border-t border-slate-200 shrink-0 bg-slate-50">
             <button
               type="button"
               onClick={onClose}
-              className="px-3 py-1.5 rounded-lg text-slate-600 text-xs font-bold hover:bg-slate-100 transition-colors cursor-pointer"
+              className="px-3.5 py-2 rounded-lg text-slate-600 text-xs font-medium hover:bg-slate-200/70 transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting || !selectedUserId}
-              className="btn-press flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-3.5 py-1.5 rounded-lg text-xs shadow-md shadow-emerald-600/20 transition-all disabled:opacity-50 cursor-pointer"
+              className="flex items-center gap-1.5 bg-[#1e3a5f] hover:bg-[#274c77] text-white font-semibold px-4 py-2 rounded-lg text-xs transition-colors disabled:opacity-50 cursor-pointer"
             >
               {submitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
               <span>{existingRecord ? "Update Attendance" : "Save Attendance"}</span>
