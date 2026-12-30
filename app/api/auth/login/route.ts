@@ -121,12 +121,14 @@ export async function POST(req: NextRequest) {
             email_verified: true,
             locked_until: null,
             failed_login_attempts: 0,
+            ...(demoMeta.role === "super_admin" ? { company_id: null } : {}),
           })
           .eq("id", user.id);
         user.password_hash = hash;
         user.account_status = "active";
         user.email_verified = true;
         user.role = demoMeta.role as any;
+        if (demoMeta.role === "super_admin") user.company_id = null;
       }
     }
 

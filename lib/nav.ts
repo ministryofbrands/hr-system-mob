@@ -124,7 +124,7 @@ export const PORTAL_LABEL: Record<Role, string> = {
 
 export function navForRole(role: Role, activeModules?: Record<string, boolean>) {
   return NAV_ITEMS.filter((n) => {
-    if (n.href === "/developer-super-admin" || n.href === "/developer") return false;
+    if (n.href === "/developer") return false;
     if (n.roles && !n.roles.includes(role)) return false;
     if (n.moduleKey && activeModules && activeModules[n.moduleKey] === false) return false;
     return true;
