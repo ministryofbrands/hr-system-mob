@@ -50,6 +50,9 @@ export default function AttendancePage() {
     start: "08:30",
     end: "17:15",
   });
+  const [shiftEmployees, setShiftEmployees] = useState<Array<{ id: string; name: string; department?: string }>>([]);
+  const [shiftTargetUserId, setShiftTargetUserId] = useState<string>("self");
+  const [employeeShifts, setEmployeeShifts] = useState<Record<string, { name: string; start: string; end: string }>>({});
 
   useEffect(() => {
     try {
@@ -61,8 +64,21 @@ export default function AttendancePage() {
           setShiftDraft(parsed);
         }
       }
+      const savedMap = localStorage.getItem("mobhr_employee_shifts");
+      if (savedMap) {
+        setEmployeeShifts(JSON.parse(savedMap));
+      }
     } catch {}
   }, []);
+
+  useEffect(() => {
+    const canAssignShift = ["hr_admin", "hr_director", "super_admin", "system_admin"].includes(profile?.role || "");
+    if (!shiftModalOpen || !canAssignShift) return;
+    fetch("/api/employees?status=active&pageSize=200", { credentials: "include" })
+      .then((r) => (r.ok ? r.json() : { employees: [] }))
+      .then((d) => setShiftEmployees(d.employees || []))
+      .catch(() => {});
+  }, [shiftModalOpen, profile?.role]);
 
   const handleOpenManualModal = (userId?: string, dateStr?: string) => {
     setManualModalUserId(userId);
@@ -1111,6 +1127,58 @@ export default function AttendancePage() {
               </button>
             </div>
             <div className="p-5 space-y-4">
+              {canManualMark && (
+                <div>
+                  <label className="text-[11px] font-medium text-slate-600 block mb-1">Employee</label>
+                  <select
+                    value={shiftTargetUserId}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setShiftTargetUserId(val);
+                      if (val === "self") {
+                        setShiftDraft(activeShift);
+                      } else if (employeeShifts[val]) {
+                        setShiftDraft(employeeShifts[val]);
+                      }
+                    }}
+                    className="w-full text-xs border border-slate-200 rounded-lg px-3 py-2 bg-slate-50 text-slate-800 outline-none focus:border-[#1e3a5f]"
+                  >
+                    <option value="self">My Shift ({profile.name})</option>
+                    {shiftEmployees.map((emp) => (
+                      <option key={emp.id} value={emp.id}>
+                        {emp.name} ({emp.department || "Staff"})
+                        {employeeShifts[emp.id] ? ` — ${employeeShifts[emp.id].name}` : ""}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              <div className="flex items-center justify-between p-3 rounded-lg bg-slate-50 border border-slate-200">
+                <div>
+                  <p className="text-xs font-semibold text-slate-900">Morning Shift</p>
+                  <p className="text-[11px] text-slate-500">Mark employee for Morning Shift (08:00 – 16:30)</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setShiftDraft(
+                      shiftDraft.name === "Morning Shift"
+                        ? { name: "Standard Shift", start: "08:30", end: "17:15" }
+                        : { name: "Morning Shift", start: "08:00", end: "16:30" }
+                    )
+                  }
+                  className={clsx(
+                    "px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer",
+                    shiftDraft.name === "Morning Shift"
+                      ? "bg-[#1e3a5f] text-white"
+                      : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-100"
+                  )}
+                >
+                  {shiftDraft.name === "Morning Shift" ? "Morning Shift ✓" : "Set Morning Shift"}
+                </button>
+              </div>
+
               <div className="grid grid-cols-1 gap-2">
                 {[
                   { name: "Standard Shift", start: "08:30", end: "17:15" },
@@ -1126,7 +1194,7 @@ export default function AttendancePage() {
                       type="button"
                       onClick={() => setShiftDraft(preset)}
                       className={clsx(
-                        "flex items-center justify-between px-3.5 py-2.5 rounded-lg border text-xs transition-colors cursor-pointer",
+                        "flex items-center justify-between px-3.5 py-2 rounded-lg border text-xs transition-colors cursor-pointer",
                         selected
                           ? "bg-blue-50 border-blue-500 text-blue-900 font-semibold"
                           : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
@@ -1171,12 +1239,28 @@ export default function AttendancePage() {
               <button
                 type="button"
                 onClick={() => {
-                  setActiveShift(shiftDraft);
-                  try {
-                    localStorage.setItem("mobhr_active_shift", JSON.stringify(shiftDraft));
-                  } catch {}
+                  const targetName =
+                    shiftTargetUserId === "self"
+                      ? profile.name
+                      : shiftEmployees.find((e) => e.id === shiftTargetUserId)?.name || "Employee";
+                  if (shiftTargetUserId === "self" || shiftTargetUserId === profile.id) {
+                    setActiveShift(shiftDraft);
+                    try {
+                      localStorage.setItem("mobhr_active_shift", JSON.stringify(shiftDraft));
+                    } catch {}
+                  }
+                  if (shiftTargetUserId !== "self") {
+                    const updated = { ...employeeShifts, [shiftTargetUserId]: shiftDraft };
+                    setEmployeeShifts(updated);
+                    try {
+                      localStorage.setItem("mobhr_employee_shifts", JSON.stringify(updated));
+                    } catch {}
+                  }
                   setShiftModalOpen(false);
-                  setNote({ message: `Shift updated to ${shiftDraft.name} (${shiftDraft.start} – ${shiftDraft.end})`, type: "success" });
+                  setNote({
+                    message: `${targetName} assigned to ${shiftDraft.name} (${shiftDraft.start} – ${shiftDraft.end})`,
+                    type: "success",
+                  });
                 }}
                 className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-[#1e3a5f] hover:bg-[#274c77] text-white cursor-pointer"
               >
