@@ -75,48 +75,47 @@ export default function RelievingLetterModal({ isOpen, onClose, caseData }: Reli
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-6 bg-slate-950/85 animate-in fade-in">
-      <div className="relative bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden print:m-0 print:border-0 print:shadow-none print:max-w-none print:max-h-none">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-6 bg-slate-900/60">
+      <div className="relative bg-white rounded-xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden print:m-0 print:border-0 print:shadow-none print:max-w-none print:max-h-none">
         
-        {/* Sticky Top Control Bar with Prominent Exit Button (Hidden when printing) */}
-        <div className="no-print sticky top-0 z-30 shrink-0 p-4 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 shadow-md">
-          <div className="flex items-center gap-2 text-xs font-bold">
-            <FileText className="w-4.5 h-4.5 text-cyan-400" />
-            <span>Official Relieving &amp; Termination Letter Studio</span>
+        {/* Sticky Top Control Bar (Hidden when printing) */}
+        <div className="no-print sticky top-0 z-30 shrink-0 px-5 py-3.5 bg-[#1e3a5f] text-white flex flex-wrap items-center justify-between gap-3 border-b border-[#274c77]">
+          <div className="flex items-center gap-2 text-xs font-semibold">
+            <FileText className="w-4 h-4 text-blue-200" />
+            <span>Relieving &amp; Termination Letter</span>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             <button
               onClick={() => setIsEditing(!isEditing)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
-                isEditing ? "bg-amber-400 text-slate-950 hover:bg-amber-300" : "bg-slate-800 text-slate-200 hover:bg-slate-700"
-              }`}
+              className="px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer bg-white/15 hover:bg-white/25 border border-white/20 text-white"
             >
               {isEditing ? <Eye className="w-3.5 h-3.5" /> : <Edit3 className="w-3.5 h-3.5" />}
-              {isEditing ? "Preview Letter" : "Edit Letter Details"}
+              {isEditing ? "Preview" : "Edit Details"}
             </button>
 
             <button
               onClick={handlePrint}
-              className="px-4 py-2 bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-black rounded-xl flex items-center gap-1.5 transition-all shadow-md cursor-pointer"
+              className="px-3.5 py-1.5 bg-white hover:bg-blue-50 text-[#1e3a5f] text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
             >
-              <Printer className="w-3.5 h-3.5" /> Print / Export A4 PDF
+              <Printer className="w-3.5 h-3.5" /> Print / PDF
             </button>
 
             <button
               onClick={onClose}
-              className="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold rounded-xl flex items-center gap-1.5 transition-all shadow-md cursor-pointer"
+              className="p-1.5 bg-white/10 hover:bg-white/20 text-white rounded-lg transition-colors cursor-pointer"
+              aria-label="Close"
             >
-              <X className="w-4 h-4" /> Exit Letter
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
 
         {/* EDITING CONTROLS PANEL */}
         {isEditing && (
-          <div className="no-print p-6 bg-slate-50 border-b border-slate-200 text-xs space-y-4 font-sans">
-            <h3 className="font-extrabold text-slate-900 text-sm flex items-center gap-2">
-              <Edit3 className="w-4 h-4 text-cyan-600" /> Edit Employee &amp; Letter Details
+          <div className="no-print p-5 bg-slate-50 border-b border-slate-200 text-xs space-y-3 font-sans">
+            <h3 className="font-semibold text-slate-900 text-xs flex items-center gap-1.5">
+              <Edit3 className="w-3.5 h-3.5 text-slate-500" /> Edit Letter Details
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">

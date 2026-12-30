@@ -69,6 +69,9 @@ export async function GET(req: NextRequest) {
     q = q.not("deleted_at", "is", null);
   } else {
     q = q.is("deleted_at", null);
+    if (status) {
+      q = q.eq("account_status", status);
+    }
   }
 
   q = q.order(SORTABLE.has(sort) ? sort : "created_at", { ascending: dir, nullsFirst: false });

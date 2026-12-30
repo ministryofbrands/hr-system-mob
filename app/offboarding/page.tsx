@@ -555,37 +555,40 @@ export default function OffboardingPage() {
 
         {/* INITIATE OFFBOARDING MODAL */}
         {initiateOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            <div className="absolute inset-0 bg-slate-900/50" onClick={() => setInitiateOpen(false)} />
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50">
             <form
               onSubmit={handleInitiateSubmit}
-              className="relative bg-white rounded-3xl p-6 w-full max-w-md shadow-2xl ring-1 ring-slate-200 space-y-4"
+              className="relative bg-white rounded-xl w-full max-w-md shadow-xl border border-slate-200 overflow-hidden"
             >
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center font-bold">
+              <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-[#1e3a5f]/10 text-[#1e3a5f] flex items-center justify-center">
                     <UserMinus className="w-4 h-4" />
                   </div>
-                  <h2 className="text-base font-black text-slate-900">Initiate Employee Offboarding</h2>
+                  <h2 className="text-sm font-semibold text-slate-900">Initiate Offboarding</h2>
                 </div>
-                <button type="button" onClick={() => setInitiateOpen(false)} className="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-600">
+                <button
+                  type="button"
+                  onClick={() => setInitiateOpen(false)}
+                  className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-700 cursor-pointer"
+                >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
-              <div className="space-y-3 text-xs">
+              <div className="p-5 space-y-3.5 text-xs">
                 <div>
-                  <label className="font-bold text-slate-700 block mb-1">Select Active Employee *</label>
+                  <label className="font-medium text-slate-700 block mb-1">Active Employee *</label>
                   {loadingEmployees ? (
-                    <div className="p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-400">Loading active employees...</div>
+                    <div className="p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-500">Loading active employees...</div>
                   ) : (
                     <select
                       value={targetUserId}
                       onChange={(e) => setTargetUserId(e.target.value)}
                       required
-                      className="w-full text-xs border border-slate-200 rounded-xl px-3 py-2.5 outline-none focus:border-rose-400 bg-white"
+                      className="w-full text-xs border border-slate-200 rounded-lg px-3 py-2 outline-none focus:border-[#1e3a5f] bg-slate-50 text-slate-800"
                     >
-                      <option value="">-- Choose Employee --</option>
+                      <option value="">Select employee</option>
                       {activeEmployees.map((emp) => (
                         <option key={emp.id} value={emp.id}>
                           {emp.name} ({emp.title || "Employee"} · {emp.department || "General"})
@@ -596,47 +599,38 @@ export default function OffboardingPage() {
                 </div>
 
                 <div>
-                  <label className="font-bold text-slate-700 block mb-1">Last Working Day</label>
+                  <label className="font-medium text-slate-700 block mb-1">Last Working Day</label>
                   <input
                     type="date"
                     value={lastDay}
                     onChange={(e) => setLastDay(e.target.value)}
-                    className="w-full text-xs border border-slate-200 rounded-xl px-3 py-2 outline-none focus:border-rose-400"
+                    className="w-full text-xs border border-slate-200 rounded-lg px-3 py-2 outline-none focus:border-[#1e3a5f] bg-slate-50"
                   />
                 </div>
 
                 <div>
-                  <label className="font-bold text-slate-700 block mb-1">Reason for Exit</label>
+                  <label className="font-medium text-slate-700 block mb-1">Reason for Exit</label>
                   <textarea
-                    placeholder="e.g., Resigned for career transition, Contract ended, Relocation..."
+                    placeholder="e.g., Resignation, End of Contract, Termination..."
                     value={initiateReason}
                     onChange={(e) => setInitiateReason(e.target.value)}
-                    className="w-full text-xs border border-slate-200 rounded-xl px-3 py-2 outline-none focus:border-rose-400 h-20"
+                    className="w-full text-xs border border-slate-200 rounded-lg px-3 py-2 outline-none focus:border-[#1e3a5f] bg-slate-50 h-20 resize-none"
                   />
-                </div>
-
-                <div className="p-3 bg-amber-50 border border-amber-200 rounded-2xl text-[11px] text-amber-800 space-y-1">
-                  <div className="font-bold flex items-center gap-1.5 text-amber-900">
-                    <AlertTriangle className="w-3.5 h-3.5 text-amber-600" /> Offboarding Process Overview:
-                  </div>
-                  <p>1. Initiates the clearance checklist (equipment, settlement, interview).</p>
-                  <p>2. Employee status moves to offboarding.</p>
-                  <p>3. Once clearance is completed, an official Relieving Letter is generated and the 24-hour access revocation timer activates.</p>
                 </div>
               </div>
 
-              <div className="pt-2 flex items-center justify-end gap-2">
+              <div className="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setInitiateOpen(false)}
-                  className="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100"
+                  className="px-3.5 py-2 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-200/70 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submittingInitiate || !targetUserId}
-                  className="btn-press px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black flex items-center gap-1.5 shadow-md disabled:opacity-50 cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-[#1e3a5f] hover:bg-[#274c77] text-white text-xs font-semibold disabled:opacity-50 cursor-pointer"
                 >
                   {submittingInitiate ? "Starting..." : "Start Offboarding"}
                 </button>
